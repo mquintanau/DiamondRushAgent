@@ -2,6 +2,8 @@ import os
 import time
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from app.constants import *
 
 # WIDTH, HEIGHT = pyautogui.size()
@@ -83,6 +85,16 @@ class DiamondRushWindow:
         if self.driver: 
             self.driver.maximize_window()
             self.driver.close()
+
+    def presionar_teclas_moverse(self,tecla:str | list[str])->None:
+        if type(tecla) == str:
+            pyautogui.keyDown(tecla)
+            time.sleep(0.1)
+            pyautogui.keyUp(tecla)
+            return
+        
+        for key in tecla:
+            self.presionar_teclas_moverse(key)
 
 # Ejecución directa
 if __name__ == "__main__":

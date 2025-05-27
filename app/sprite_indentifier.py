@@ -25,14 +25,3 @@ def obtener_nivel_ascci(imgPath) -> list[list[str]]:
         board.append(boardRow)    
 
     return board
-
-def imprimir_board_ascci(board):
-    print("   ", end="")
-    for i in [i for i in range(GRID[0])]:
-        print(i,end=" ")
-    print()
-    for i,row in enumerate(board):
-        print(f"{i:2d}",end=" ")
-        for tile in row:
-            print(tile,end=" ")
-        print()

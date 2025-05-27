@@ -15,7 +15,8 @@ charTable: dict = {
     "lava": "l",
     "wall": "■",
 
-    "player&key": "p^"   
+    "player&key": "p^",
+    "any": "*"  
 }
 
 #From 0 to 83, missing ones are walls

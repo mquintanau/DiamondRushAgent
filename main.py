@@ -1,11 +1,14 @@
+import keyboard
 from app.window import DiamondRushWindow
-from app.sprite_indentifier import obtener_nivel_ascci, imprimir_board_ascci
+from app.sprite_indentifier import obtener_nivel_ascci
 from time import sleep
 import os
 from app.constants import TEMP, CURRENT_LEVEL_IMAGE
-from app.agent_logic import generar_siguientes_estados
-nivel_a_jugar = 15
-open_game = True
+from app.tree_search import TreeSearch, TreeNode
+from app.board_class import DiamondRushBoard
+
+nivel_a_jugar = 1
+open_game = False
 window = None
 if open_game:
 #Abrir el juego
@@ -17,19 +20,27 @@ if open_game:
     window.take_screenshot(CURRENT_LEVEL_IMAGE)
 
 #Obtener matriz de estado inicial
-board = obtener_nivel_ascci(CURRENT_LEVEL_IMAGE)
-print("Initial_state")
-imprimir_board_ascci(board)
-nex = generar_siguientes_estados(board)
+ascii = obtener_nivel_ascci(CURRENT_LEVEL_IMAGE)
+board = DiamondRushBoard(ascii)
 
-print("posibles: ",len(nex))
-for b in nex:
-    imprimir_board_ascci(b)
+print("Initial_state")
+print(board)
+print(board.generar_goal())
+
+print("Searching...")
+
+node = TreeSearch.aAsterisk(board,lambda x :1,board.generar_goal(),True)
+print(node.parent.state)
+print("xd")
+
 while True:
-    try:
-        sleep(1000)
-        
+    if keyboard.is_pressed('esc'):
+        if window:
+            window.cerrar_ventana()
         break
-    except KeyboardInterrupt:
-        if window: window.cerrar_ventana()
-        break
+    sleep(0.1)
+
+
+
+
+
