@@ -1,44 +1,38 @@
-import app.sprite_tools as sg
+import app.sprite_tools as st
 import os
-import json
+from app.constants import *
+from app.board_constans import *
 
 sprites = []
-
-#spriteTable = json.loads("Sprites/SpriteId-noWalls.json")
-#charTable = json.loads("SpritesId.json")
-charTable: dict = {}
-spriteTable: dict = {}
-with open('Sprites/CharTable.json', 'r') as f:
-    charTable = json.load(f)
-
-with open('Sprites/SpriteId-noWalls.json', 'r') as f:
-    spriteTable = json.load(f)
-
-for sp in os.listdir(sg.UNIQUE_DIR):
-    actualSprite = os.path.join(sg.UNIQUE_DIR,sp)
+for sp in os.listdir(UNIQUE_DIR):
+    actualSprite = os.path.join(UNIQUE_DIR,sp)
     if os.path.isfile(actualSprite):
-        img = sg.load_image(actualSprite,"L")
+        img = st.cargar_imagen(actualSprite,"L")
         sprites.append(img)
 
+def obtener_nivel_ascci(imgPath) -> list[list[str]]:
+    matrix = st.cortar_celdas(imgPath,color="L")
+    board = []
+    for row in matrix:
+        boardRow = []
+        for img in row:
+            num_sprite = st.buscar_sprite_en_lista(img,sprites)
+            tipo = spriteTable.get(str(num_sprite)) #pared .... lava
+            if not tipo:
+                boardRow.append(charTable["wall"]) #pared
+            else:
+                boardRow.append(charTable.get(tipo))
+        board.append(boardRow)    
 
-im = "temp/actualLevel.png"
-matrix = sg.cortar_celdas(im,color="L")
-board = []
+    return board
 
-for fila in matrix:
-    boardRow = []
-    for columna in fila:
-        num_sprite = sg.spriteFind(columna,sprites)
-        tipo = spriteTable.get(str(num_sprite)) #pared .... lava
-        if not tipo:
-            boardRow.append("■")
-        else:
-            boardRow.append(charTable.get(tipo))
-    board.append(boardRow)
-    
-for row in board:
-    for tile in row:
-        print(tile,end=" ")
+def imprimir_board_ascci(board):
+    print("   ", end="")
+    for i in [i for i in range(GRID[0])]:
+        print(i,end=" ")
     print()
-
-
+    for i,row in enumerate(board):
+        print(f"{i:2d}",end=" ")
+        for tile in row:
+            print(tile,end=" ")
+        print()
