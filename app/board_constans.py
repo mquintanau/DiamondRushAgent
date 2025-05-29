@@ -1,25 +1,7 @@
 # Ascci char to represent each tile of the board
 
-charTable: dict = {
-    "floor": "f",
-    "diamond": "d",
-    "goal": "g",
-    "player": "p",
-    "rock": "r",
-    "trap": "t",
-    "hole": "h",
-    "door": "D",
-    "key": "k",
-    "button": "b",
-    "bars": "B",
-    "lava": "l",
-    "wall": "■",
-
-    "player&key": "p^",
-    "any": "*"  
-}
-
-#From 0 to 83, missing ones are walls
+#From 0 to 83, missing ones are walls 
+#84+ casos esperciales, como roca sobre trampa
 spriteTable: dict = {
     "17": "floor",
     "18": "diamond",
@@ -40,5 +22,23 @@ spriteTable: dict = {
     "80": "diamond",
     "81": "floor",
     "82": "diamond",
-    "83": "floor"
+    "83": "floor",
+    "84": "rock_trap"
+}
+
+charTable: dict = {
+    "floor": "f",
+    "diamond": "d",
+    "goal": "g",
+    "player": "p",
+    "rock": "r",
+    "trap": "t",
+    "hole": "h",
+    "door": "D",
+    "key": "k",
+    "button": "b",
+    "bars": "B",
+    "lava": "l",
+    "wall": "■",
+    "rock_trap": "*"
 }

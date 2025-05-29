@@ -7,7 +7,7 @@ from app.constants import TEMP, CURRENT_LEVEL_IMAGE
 from app.tree_search import TreeSearch, TreeNode
 from app.board_class import DiamondRushBoard
 
-nivel_a_jugar = 1
+nivel_a_jugar = 10
 open_game = False
 window = None
 if open_game:
@@ -20,18 +20,18 @@ if open_game:
     window.take_screenshot(CURRENT_LEVEL_IMAGE)
 
 #Obtener matriz de estado inicial
-ascii = obtener_nivel_ascci(CURRENT_LEVEL_IMAGE)
+ascii = obtener_nivel_ascci(f"levels/Level {nivel_a_jugar}.png")
 board = DiamondRushBoard(ascii)
 
-print("Initial_state")
 print(board)
+""" print("Initial_state")
 print(board.generar_goal())
 
 print("Searching...")
 
 node = TreeSearch.aAsterisk(board,lambda x :1,board.generar_goal(),True)
 print(node.parent.state)
-print("xd")
+print("xd") """
 
 while True:
     if keyboard.is_pressed('esc'):
@@ -39,8 +39,3 @@ while True:
             window.cerrar_ventana()
         break
     sleep(0.1)
-
-
-
-
-

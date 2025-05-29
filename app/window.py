@@ -99,5 +99,7 @@ class DiamondRushWindow:
 # Ejecución directa
 if __name__ == "__main__":
     bot = DiamondRushWindow()
-    bot.abrir_juego(4)
+    bot.abrir_juego(14)
+    while True:
+        pass
     #bot.capturar_niveles()

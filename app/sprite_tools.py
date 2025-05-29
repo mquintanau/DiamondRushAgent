@@ -45,17 +45,17 @@ def guardar_todos_sprites():
         for image in row:
             guardar_imagen(image)
 
-def son_similares(img1, img2):
+def son_similares(img1, img2, threshold = IMAGE_THRESHOLD):
     arr1 = np.array(img1)
     arr2 = np.array(img2)
     score, _ = ssim(arr1, arr2, full=True)
-    return score >= IMAGE_THRESHOLD
+    return score >= threshold
 
-def buscar_sprite_en_lista(img, spritesList):
+def buscar_sprite_en_lista(img, spritesList,thres=IMAGE_THRESHOLD):
     for i, sprite in enumerate(spritesList):
-        if son_similares(img,sprite):
+        if son_similares(img,sprite,threshold=thres):
             return i
-    return -1
+    return None
 
 def crear_collage(image_paths, output_path):
         if not image_paths:
