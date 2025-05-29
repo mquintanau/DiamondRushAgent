@@ -17,11 +17,12 @@ GAME_SETTINGS = {
 for i in range(TOTAL_LEVELS):
             GAME_SETTINGS[f"Level {i + 1}"] = "passed"
 
-LEVELS_SCREENSHOT_PATH = "Levels"
-SPRITES_DIR = "all sprites"
-UNIQUE_DIR = "sprites/img"
-SPECIAL_SPRITES = "sprites/img/special"
+LEVELS_SCREENSHOT_PATH = "assets/levels"
+ALL_SPRITES_PATH = "assets/all sprites"
+SPRITES_PATH = "assets/sprites/img"
+SPECIAL_SPRITES_PATH = "assets/sprites/special"
+
 IMAGE_THRESHOLD = 0.68  # Similitud 0.85 ,0.8, 0.75 , 0.7 works
 
-TEMP = "temp" #carpeta para jugar nivel actual
-CURRENT_LEVEL_IMAGE = os.path.join(TEMP,"level.png")
+TEMP_PATH = "assets/temp" #carpeta para jugar nivel actual
+CURRENT_LEVEL_IMAGE_PATH = os.path.join(TEMP_PATH,"level.png")

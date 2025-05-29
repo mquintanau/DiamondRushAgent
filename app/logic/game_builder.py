@@ -1,0 +1,68 @@
+from app.utils.world_repr import charTable 
+from app.logic.player import Player
+from app.logic.game import GameState
+
+class GameBuilder():
+
+    
+
+    def __init__(self,map:list[list[str]]):
+        self.map = map
+        self._static_map = None
+        self._player = None
+        self._goal = None
+        self._rocks = []
+        self._diamonds = []
+        self._keys = []
+        self._doors = []
+        self._buttons = []
+        self._bars = []
+
+    def setup(self):
+        for i, row in enumerate(self.map):
+            for j, tile in enumerate(row):
+                self._clasify(tile,(i,j))
+
+    def _clasify(self,char,pos):
+        if char == charTable["player"]:
+            self._player = Player(pos)
+        elif char == charTable["goal"]:
+            self._goal = pos
+        elif char == charTable["rock"] or char == charTable["rock_trap"] :
+            self._rocks.append(pos)
+        elif char == charTable["diamond"]:
+            self._diamonds.append(pos)
+        elif char == charTable["key"]:
+            self._keys.append(pos)
+        elif char == charTable["door"]:
+            self._doors.append(pos)
+        elif char == charTable["button"]:
+            self._buttons.append(pos)
+        elif char == charTable["bars"]:
+            self._bars.append(pos)
+                
+    def _set_static_map(self):
+
+        self._static_map = [row[:] for row in self.map]
+        for y, x in self._rocks:
+            if self.map[y][x] == charTable["rock_trap"]:
+                self._static_map[y][x] = charTable["trap"]
+            else:
+                self._static_map[y][x] = charTable["floor"]
+        
+        py, px = self._player.position
+        self._static_map[py][px] = charTable["floor"]
+
+    def build(self) -> GameState:
+        self._set_static_map()
+        return GameState(
+            self._static_map,
+            self._player,
+            self._goal,
+            self._rocks,
+            self._diamonds,
+            self._keys,
+            self._doors,
+            self._buttons,
+            self._bars
+        )

@@ -2,19 +2,7 @@ import os
 import time
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-from app.constants import *
-
-# WIDTH, HEIGHT = pyautogui.size()
-# print(WIDTH,HEIGHT)
-
-# BAR_NAV = (16,149)
-# #BLOCK_SIZE = 58
-# #BAR_NAV = (20,155)
-# SCALE_BLOCK = 58/1080
-# BLOCK_SIZE=int(SCALE_BLOCK*HEIGHT)
-# GRID = (10,15)
+from app.utils.constants import *
 
 class DiamondRushWindow:
     def __init__(self, total_levels = TOTAL_LEVELS, resolution= None, url=None):
@@ -26,7 +14,7 @@ class DiamondRushWindow:
         self.screenshot_dir = LEVELS_SCREENSHOT_PATH 
         os.makedirs(self.screenshot_dir, exist_ok=True)
 
-    def _create_driver(self):
+    def _crear_driver(self):
         options = Options()
         options.add_argument(f"--window-size={self.resolution[0]},{self.resolution[1]}")
         options.add_argument("--window-position=0,0")
@@ -36,12 +24,10 @@ class DiamondRushWindow:
 
     def abrir_juego(self, nivel):
         if nivel < 1 or nivel > self.total_levels:
-            print(f"Nivel inválido: {nivel}")
-            return None
+            raise Exception(f"Nivel Invalido niveles entre {1}-{self.total_levels}")
 
         print(f"Abriendo juego en nivel {nivel}...")
-        self._create_driver()
-        driver = self.driver
+        driver= self._crear_driver()
         driver.get(self.url)
 
         # Inyectar localStorage (Insertar configuraciom)
@@ -83,23 +69,5 @@ class DiamondRushWindow:
 
     def cerrar_ventana(self):
         if self.driver: 
-            self.driver.maximize_window()
+            #self.driver.maximize_window()
             self.driver.close()
-
-    def presionar_teclas_moverse(self,tecla:str | list[str])->None:
-        if type(tecla) == str:
-            pyautogui.keyDown(tecla)
-            time.sleep(0.1)
-            pyautogui.keyUp(tecla)
-            return
-        
-        for key in tecla:
-            self.presionar_teclas_moverse(key)
-
-# Ejecución directa
-if __name__ == "__main__":
-    bot = DiamondRushWindow()
-    bot.abrir_juego(14)
-    while True:
-        pass
-    #bot.capturar_niveles()

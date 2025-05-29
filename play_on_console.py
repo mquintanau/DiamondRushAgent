@@ -1,15 +1,19 @@
 import keyboard
 from time import sleep
-from app.board_class import DiamondRushBoard 
-from app.sprite_indentifier import obtener_nivel_ascci
+from app.logic.game_builder import GameBuilder
+from app.utils.sprite_handler import SpriteManager
+from app.utils.constants import SPRITES_PATH,SPECIAL_SPRITES_PATH
 
-nivel = 10
 def main():
-    # Crear el tablero
-    board = DiamondRushBoard(obtener_nivel_ascci(f"levels/level {nivel}.png"))
+    nivel = 14
+    spriteMan = SpriteManager(SPRITES_PATH,SPECIAL_SPRITES_PATH)
+    spriteMan.cargar_sprites()
+    ascii = spriteMan.obtener_nivel_ascii(f"assets/levels/level {nivel}.png")
+    builder = GameBuilder(ascii)
+    builder.setup()
+    gameState = builder.build()
     print("Controles: Flechas o WASD para mover, Q para salir.\n")
-    print(board)
-
+    print(gameState)
     while True:
         sleep(0.1)  # evita consumir CPU
 
@@ -28,11 +32,11 @@ def main():
             direction = 'right'
 
         if direction:
-            board = board.mover_jugador(direction) or board
+            gameState = gameState.mover_jugador(direction)
             print("\033c", end="")  # limpia pantalla
-            print(board)
+            print(gameState)
         
-        if board.jugador_en_meta():
+        if gameState.jugador_en_meta():
             print("Ganaste!")
             break
 
