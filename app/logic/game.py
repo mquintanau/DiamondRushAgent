@@ -87,7 +87,9 @@ class GameState():
             # Si la piedra no puede moverse, no mueve el jugador
             else:
                 return self
-
+            # Si estaba sobre trampa, cambiarla a pared
+            if self._static_map[py][px] == charTable["trap"]:
+                new_static_map[py][px] = charTable["wall"]
             # Verificar diamantes no es necesario aquí porque no hay diamante en posición de roca
 
         elif self._static_map[ny][nx] == charTable["door"]:
@@ -113,12 +115,12 @@ class GameState():
                 new_static_map[ny][nx] = charTable["floor"]
                 new_player.has_key = True
 
-            # Actualizar posición jugador
-            new_player.position = next_pos
-
             # Si estaba sobre trampa, cambiarla a pared
             if self._static_map[py][px] == charTable["trap"]:
                 new_static_map[py][px] = charTable["wall"]
+
+            # Actualizar posición jugador
+            new_player.position = next_pos
 
         else:
             # No se puede mover, retorna el estado igual
