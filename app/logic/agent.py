@@ -6,6 +6,7 @@ from app.logic.game import GameState
 from app.logic.tree_search import TreeSearch,TreeNode
 from app.logic.main_goal import MainGoal
 from time import sleep
+from app.logic.heuristics import heuristic
 import pyautogui,keyboard
 class Agent:
 
@@ -22,13 +23,18 @@ class Agent:
         self.nivel = 0
 
     def jugar_nivel(self, nivel: int, abrir_juego = True):
-        if abrir_juego: self.abrir_juego(nivel)
-        self.nivel = nivel
-        self.set_game_state()
-        self.buscar_solucion()
-        self.obtener_movimientos()
-        self.ejecutar_movimientos()
-        self.stand_by()
+        try:    
+            if abrir_juego: self.abrir_juego(nivel)
+            self.nivel = nivel
+
+            self.wait()
+            self.set_game_state()
+            self.buscar_solucion()
+            self.obtener_movimientos()
+            self.ejecutar_movimientos()
+            self.stand_by()
+        except KeyboardInterrupt:
+            return
 
     def abrir_juego(self,nivel:int):
         self.window.abrir_juego(nivel)
@@ -43,7 +49,8 @@ class Agent:
     
     def buscar_solucion(self):
         print(self.game_state)
-        self.solution = TreeSearch.A_asterisk(self.game_state,MainGoal(),True)
+        h = heuristic
+        self.solution = TreeSearch.A_asterisk(self.game_state,MainGoal(h),True)
         self.steps = self.solution.getTrace()
         
     
@@ -74,6 +81,13 @@ class Agent:
     def ejecutar_movimientos(self):
         self._presionar_teclas(self.moves)
     
+    def wait(self):
+        print(f"Esperando señal tecla s")
+        while True:
+            if keyboard.is_pressed('s'):
+                break
+            
+
     def stand_by(self):
         next_level = False
         print(f"Nivel {self.nivel} Completado\nPulsa escape para salir\nPulsa n para continuar jugando")

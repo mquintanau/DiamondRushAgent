@@ -18,6 +18,7 @@ class DiamondRushWindow:
         options = Options()
         options.add_argument(f"--window-size={self.resolution[0]},{self.resolution[1]}")
         options.add_argument("--window-position=0,0")
+        options.add_argument("--mute-audio")
         options.add_experimental_option("excludeSwitches", ["enable-logging"])
         self.driver = webdriver.Chrome(options=options)
         return self.driver

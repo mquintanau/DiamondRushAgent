@@ -5,7 +5,7 @@ from app.utils.sprite_handler import SpriteManager
 from app.utils.constants import SPRITES_PATH,SPECIAL_SPRITES_PATH
 
 def main():
-    nivel = 14
+    nivel = 3
     spriteMan = SpriteManager(SPRITES_PATH,SPECIAL_SPRITES_PATH)
     spriteMan.cargar_sprites()
     ascii = spriteMan.obtener_nivel_ascii(f"assets/levels/level {nivel}.png")
