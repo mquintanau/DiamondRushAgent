@@ -3,7 +3,7 @@ from app.utils.world_repr import charTable
 from copy import deepcopy
 from app.logic.player import Player
 
-SOLID = ["wall", "lava", "hole", "bars","door"]
+SOLID = ["wall", "lava", "hole","door","bars"]
 
 class GameState():
     def __init__(self, static_map: list[list[str]],
@@ -14,7 +14,9 @@ class GameState():
                 keys: list[tuple[int,int]],
                 doors: list[tuple[int,int]],
                 buttons: list[tuple[int,int]],
-                bars: list[tuple[int,int]]):
+                bars: list[tuple[int,int]],
+                holes: list[tuple[int,int]],
+                button_bar: dict[tuple[int,int],tuple[int,int]] ):
         
         self._static_map = static_map
         self._player = player
@@ -25,6 +27,9 @@ class GameState():
         self._doors = doors
         self._buttons = buttons
         self._bars = bars
+        self._holes = holes
+
+        self.button_bar = button_bar #Almacena la logica de que boton abre que puerta
 
         self.walls = {charTable[key] for key in SOLID}
 
@@ -43,8 +48,6 @@ class GameState():
         
         return True
 
-    def jugador_en_meta(self) -> bool:
-        return self._player.position == self._goal
     
     def mover_jugador(self, direction: str) -> GameState:
         directions = {
@@ -62,6 +65,7 @@ class GameState():
         ny, nx = py + dy, px + dx
         next_pos = (ny, nx)
 
+        new_holes = self._holes.copy()
         new_rocks = self._rocks.copy()
         new_diamonds = self._diamonds.copy()
         new_keys = self._keys.copy()
@@ -78,18 +82,45 @@ class GameState():
                 new_rocks.remove(next_pos)
                 new_rocks.append((ry, rx))
                 new_player.position = next_pos
+                if next_pos in new_diamonds:
+                    new_diamonds.remove(next_pos)
+                    new_static_map[ny][nx] = charTable["floor"]
+
+                # Si la piedra pisa un boton
+                if (ry,rx) in self._buttons:
+                    bar_to_open = self.button_bar.get((ry,rx))
+                    if bar_to_open:
+                        y, x = bar_to_open
+                        new_static_map[y][x] = charTable["floor"]
+                # Si la piedra suelta un boton
+                # Si suelto un boton
+                if next_pos in self._buttons:
+                    bar_to_open = self.button_bar.get(next_pos)
+                    if bar_to_open:
+                        y, x = bar_to_open
+                        new_static_map[y][x] = charTable["floor"]
+                # Si suelto un boton
+                if (py, px) in self._buttons:
+                    bar_to_close = self.button_bar.get((py,px))
+                    if bar_to_close:
+                        y, x = bar_to_close
+                        new_static_map[y][x] = charTable["bars"]
+
             elif (0 <= ry < len(new_static_map) and 0 <= rx < len(new_static_map[0]) and
                   new_static_map[ry][rx] == charTable["hole"]):
                 # Piedra cae en hoyo
                 new_static_map[ry][rx] = charTable["floor"]
                 new_player.position = next_pos
                 new_rocks.remove(next_pos)
+                new_holes.remove((ry,rx))
             # Si la piedra no puede moverse, no mueve el jugador
             else:
                 return self
             # Si estaba sobre trampa, cambiarla a pared
             if self._static_map[py][px] == charTable["trap"]:
                 new_static_map[py][px] = charTable["wall"]
+
+            
             # Verificar diamantes no es necesario aquí porque no hay diamante en posición de roca
 
         elif self._static_map[ny][nx] == charTable["door"]:
@@ -119,6 +150,19 @@ class GameState():
             if self._static_map[py][px] == charTable["trap"]:
                 new_static_map[py][px] = charTable["wall"]
 
+            # Si piso un boton
+            if next_pos in self._buttons:
+                bar_to_open = self.button_bar.get(next_pos)
+                if bar_to_open:
+                    y, x = bar_to_open
+                    new_static_map[y][x] = charTable["floor"]
+            # Si suelto un boton
+            if (py, px) in self._buttons:
+                bar_to_close = self.button_bar.get((py,px))
+                if bar_to_close:
+                    y, x = bar_to_close
+                    new_static_map[y][x] = charTable["bars"]
+
             # Actualizar posición jugador
             new_player.position = next_pos
 
@@ -136,7 +180,9 @@ class GameState():
             keys=new_keys,
             doors=new_doors,
             buttons=new_buttons,
-            bars=new_bars
+            bars=new_bars,
+            holes=new_holes,
+            button_bar=self.button_bar
         )
 
     def generar_posibles_estados(self) -> list[GameState]:
@@ -183,6 +229,12 @@ class GameState():
         display_map = [row[:] for row in self._static_map]
 
         # Colocar las entidades sobre el mapa base (respetando prioridad visual)
+        for y, x in self._buttons:
+            display_map[y][x] = charTable["button"]
+
+        for y, x in self._bars:
+            display_map[y][x] = charTable["bars"]
+
         for y, x in self._rocks:
             display_map[y][x] = charTable["rock"]
 
@@ -195,11 +247,7 @@ class GameState():
         for y, x in self._doors:
             display_map[y][x] = charTable["door"]
 
-        for y, x in self._buttons:
-            display_map[y][x] = charTable["button"]
-
-        for y, x in self._bars:
-            display_map[y][x] = charTable["bars"]
+        
 
         gy, gx = self._goal
         display_map[gy][gx] = charTable["goal"]
@@ -223,5 +271,7 @@ class GameState():
             f"Keys: {self._keys}\n"
             f"Doors: {self._doors}\n"
             f"Buttons: {self._buttons}\n"
-            f"Bars: {self._bars}"
+            f"Bars: {self._bars}\n"
+            f"Holes: {self._holes}\n"
+            f"Button_Bar:{self.button_bar}"
         )

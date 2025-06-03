@@ -23,7 +23,10 @@ spriteTable: dict = {
     "81": "floor",
     "82": "diamond",
     "83": "floor",
-    "84": "rock_trap"
+    "84": "player",
+    ##Especial
+    "85": "rock_trap",
+    "86": "trap"
 }
 
 charTable: dict = {

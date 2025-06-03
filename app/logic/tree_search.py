@@ -53,7 +53,7 @@ class TreeSearch:
 
         visited = set()
 
-        while heap and count < 10000:
+        while heap : #and count < 100_000:
             current:TreeNode = None
             costo, llegada , current = heapq.heappop(heap)
             

@@ -5,13 +5,14 @@ from app.utils.sprite_handler import SpriteManager
 from app.utils.constants import SPRITES_PATH,SPECIAL_SPRITES_PATH
 
 def main():
-    nivel = 10
+    nivel = 14
     spriteMan = SpriteManager(SPRITES_PATH,SPECIAL_SPRITES_PATH)
     spriteMan.cargar_sprites()
     ascii = spriteMan.obtener_nivel_ascii(f"assets/levels/level {nivel}.png")
     builder = GameBuilder(ascii)
     builder.setup()
     gameState = builder.build()
+    gameState.button_bar = {(11, 4): (11, 6), (11, 1): (7, 3), (7, 8): (4, 2), (8, 4): (5, 7)}
     print("Controles: Flechas o WASD para mover, Q para salir.\n")
     print(gameState)
     while True:
@@ -35,8 +36,10 @@ def main():
             gameState = gameState.mover_jugador(direction)
             print("\033c", end="")  # limpia pantalla
             print(gameState)
+            """for row in gameState._static_map:
+                print(row)"""
         
-        if gameState.jugador_en_meta():
+        if gameState._player.position == gameState._goal:
             print("Ganaste!")
             break
 

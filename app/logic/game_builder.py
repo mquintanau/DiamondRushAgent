@@ -4,9 +4,8 @@ from app.logic.game import GameState
 
 class GameBuilder():
 
-    
 
-    def __init__(self,map:list[list[str]]):
+    def __init__(self,map:list[list[str]],buttons_logic = {}):
         self.map = map
         self._static_map = None
         self._player = None
@@ -17,11 +16,16 @@ class GameBuilder():
         self._doors = []
         self._buttons = []
         self._bars = []
+        self._holes = []
+        self.button_bar = buttons_logic
 
     def setup(self):
         for i, row in enumerate(self.map):
             for j, tile in enumerate(row):
                 self._clasify(tile,(i,j))
+        
+        if len(self._buttons) == 1:
+            self.button_bar[self._buttons[0]] = self._bars[0]
 
     def _clasify(self,char,pos):
         if char == charTable["player"]:
@@ -40,6 +44,8 @@ class GameBuilder():
             self._buttons.append(pos)
         elif char == charTable["bars"]:
             self._bars.append(pos)
+        elif char == charTable["hole"]:
+            self._holes.append(pos)
                 
     def _set_static_map(self):
 
@@ -64,5 +70,7 @@ class GameBuilder():
             self._keys,
             self._doors,
             self._buttons,
-            self._bars
+            self._bars,
+            self._holes,
+            self.button_bar
         )
