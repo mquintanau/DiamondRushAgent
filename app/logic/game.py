@@ -75,7 +75,7 @@ class GameState():
         new_player = self._player.copy()
         new_static_map = deepcopy(self._static_map)
 
-        if next_pos in self._rocks:
+        if next_pos in self._rocks and next_pos not in self._bars:
             ry, rx = ny + dy, nx + dx
             if self._check_moveable((ry, rx)):
                 # Empujar piedra

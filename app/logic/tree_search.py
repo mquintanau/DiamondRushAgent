@@ -53,7 +53,7 @@ class TreeSearch:
 
         visited = set()
 
-        while heap : #and count < 100_000:
+        while heap:
             current:TreeNode = None
             costo, llegada , current = heapq.heappop(heap)
             
@@ -77,6 +77,7 @@ class TreeSearch:
                 
                 heapq.heappush(heap, (f, count, TreeNode(nextState, current)))
                 count += 1
+                if not count % 10000: print(count)
 
         if debug:
             print("A*: Goal not found. max depth:",max_depth_node.depth())

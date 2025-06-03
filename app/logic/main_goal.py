@@ -44,9 +44,8 @@ def costo_diamantes(state: GameState):
     costo = 0
     actual = player_pos
     walls = state.walls.difference({charTable["hole"], charTable["door"]})
-
     while diamantes:
-        distancias= [(d, nearest_element_distance(actual, [d], state, walls)) for d in diamantes]
+        distancias= [(d, manhattan_distance(actual,d)) for d in diamantes]
         d_min, d_valor = min(distancias, key=lambda x: x[1])
         costo += d_valor
         actual = d_min
@@ -73,6 +72,24 @@ def costo_rocas_hoyos_botones(state: GameState):
         costo += d_min
         usados.add(r_min)
 
+    piedras_sobre_botones = set(state._buttons).intersection(state._rocks)
+    return costo + len(state._holes)*10 - len(piedras_sobre_botones)
+
+def costo_rocas_hoyos_botones(state: GameState):
+    if not state._holes or not state._buttons or not state._rocks:
+        return 0
+
+    hoyos = state._holes.copy() + state._buttons.copy()
+    rocas = state._rocks.copy()
+    costo = 0
+    walls = state.walls.difference({charTable["hole"], charTable["rock"]})
+    usados = set()
+
+    for hole in hoyos:
+        distancias = [manhattan_distance(hole,rock) for rock in state._rocks]
+        dists_min_piedra = min(distancias)
+        costo += dists_min_piedra
+
     return costo
 
 def costo_llave_puerta(state: GameState):
@@ -90,30 +107,6 @@ def costo_llave_puerta(state: GameState):
     else:
         dist_puertas = [nearest_element_distance(player_pos, [d], state, walls) for d in state._doors]
         return min(dist_puertas) if dist_puertas else 0
-    
-def costo_activar_botones(state:GameState):
-    if not hasattr(state, '_holes'):
-        state._holes = []
-    objetivos = state._buttons + state._holes
-    if not objetivos or not state._rocks:
-        return 0
-
-    total = 0
-    usados = set()
-    for objetivo in objetivos:
-        distancias = [
-            nearest_element_distance(roca, [objetivo], state,state.walls)
-            for roca in state._rocks if roca not in usados
-        ]
-
-        distancias, roca = nearest_element_distance(objetivo,set(state._rocks).difference(usados),state,state.walls)
-        if distancias:
-            #mejor = min(distancias)
-            mejor = distancias
-            total += mejor
-            roca_idx = roca
-            usados.add(state._rocks[roca_idx])
-    return total
 
 def costo_meta(state: GameState):
     if not state._diamonds:
@@ -123,9 +116,6 @@ def costo_meta(state: GameState):
 
 class MainGoal:
     
-    def __init__(self, h):
-        self.heuristicFunc = h 
-
     def completada(self,state: GameState) -> bool:
         return state._player.position == state._goal
     
@@ -134,6 +124,5 @@ class MainGoal:
             1 * costo_diamantes(state) +
             1 * costo_llave_puerta(state) +
             1 * costo_rocas_hoyos_botones(state) +
-            #1 * costo_activar_botones(state) +
             0.5 * costo_meta(state)
         )

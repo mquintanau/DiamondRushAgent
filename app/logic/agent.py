@@ -4,9 +4,8 @@ from app.utils.sprite_handler import SpriteManager
 from app.logic.game_builder import GameBuilder
 from app.logic.game import GameState
 from app.logic.tree_search import TreeSearch,TreeNode
-from app.logic.main_goal import MainGoal
+from app.logic.main_goal import MainGoal,nearest_element_distance
 from time import sleep
-from app.logic.heuristics import heuristic,nearest_element_distance
 from app.logic.info_goal import PressButtonGoal
 from app.utils.world_repr import charTable
 import pyautogui,keyboard
@@ -62,8 +61,7 @@ class Agent:
 
     def buscar_solucion(self) ->list[TreeNode]:
         print(self.game_state)
-        h = heuristic
-        self.solution = TreeSearch.A_asterisk(self.game_state,MainGoal(h),True)
+        self.solution = TreeSearch.A_asterisk(self.game_state,MainGoal(),True)
         return self.solution.getTrace()
         
     
@@ -111,7 +109,6 @@ class Agent:
             sleep(0.1)
         if next_level:
             self.butones_rejas = {}
-            self.nivel += 1
             self.jugar_nivel(self.nivel + 1,abrir_juego=False,wait=self.should_wait)
 
     def buscar_info_botones(self):
