@@ -3,14 +3,14 @@ from time import sleep
 from app.utils.constants import *
 from app.utils.sprite_handler import SpriteManager
 from app.utils.image_handler import cortar_celdas, guardar_imagen
-from app.logic.game_builder import GameBuilder
-from app.logic.tree_search import TreeSearch
+from app.logic.game.game_builder import GameBuilder
+from app.logic.graph_search import TreeSearch
 import keyboard
 
 a = SpriteManager(SPRITES_PATH,SPECIAL_SPRITES_PATH)
 a.cargar_sprites()
 window = DiamondRushWindow()
-window.abrir_juego(nivel=8)
+window.abrir_juego(nivel=15)
 
 def cortar():
     while True:
@@ -41,4 +41,4 @@ def probar_state():
     builder.setup()
     print(builder.build())
 
-probar_state()
+cortar()

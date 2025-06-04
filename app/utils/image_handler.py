@@ -1,6 +1,5 @@
 import cv2
-import os
-from PIL import Image, ImageDraw
+from PIL import Image
 from shutil import copy2
 import app.render.window as dw
 import numpy as np

@@ -1,9 +1,8 @@
 from app.utils.world_repr import charTable 
-from app.logic.player import Player
-from app.logic.game import GameState
+from app.logic.game.player import Player
+from app.logic.game.game import GameState
 
 class GameBuilder():
-
 
     def __init__(self,map:list[list[str]],buttons_logic = {}):
         self.map = map
@@ -17,6 +16,9 @@ class GameBuilder():
         self._buttons = []
         self._bars = []
         self._holes = []
+        self._traps = []
+        self._activated_traps =[]
+        self._deactivated_bars = []
         self.button_bar = buttons_logic
 
     def setup(self):
@@ -32,8 +34,11 @@ class GameBuilder():
             self._player = Player(pos)
         elif char == charTable["goal"]:
             self._goal = pos
-        elif char == charTable["rock"] or char == charTable["rock_trap"] :
+        elif char == charTable["rock"]:
             self._rocks.append(pos)
+        elif char == charTable["rock_trap"]:
+            self._rocks.append(pos)
+            self._traps.append(pos)
         elif char == charTable["diamond"]:
             self._diamonds.append(pos)
         elif char == charTable["key"]:
@@ -46,6 +51,32 @@ class GameBuilder():
             self._bars.append(pos)
         elif char == charTable["hole"]:
             self._holes.append(pos)
+        elif char == charTable["trap"]:
+            self._traps.append(pos)
+        elif char == charTable["activated_trap"]:
+            self._activated_traps.append(pos)
+        elif char == charTable["player_key"]:
+            self._player = Player(pos,has_key=True)
+        elif char == charTable["rock_button"]:
+            self._rocks.append(pos)
+            self._buttons.append(pos)
+        elif char == charTable["deactivated_bars"]:
+            self._deactivated_bars.append(pos)
+        elif char == charTable["rock_trap"]:
+            self._rocks.append(pos)
+            self._traps.append(pos)
+        elif char == charTable["player_button"]:
+            self._player = Player(pos)
+            self._buttons.append(pos)
+        elif char == charTable["rock_bars"]:
+            self._rocks.append(pos)
+            self._bars.append(pos)
+        elif char == charTable["player_trap"]: 
+            self._player = Player(pos)
+            self._traps.append(pos)
+        elif char == charTable["player_key_button"]:
+            self._player = Player(pos,has_key=True)
+            self._buttons.append(pos)
                 
     def _set_static_map(self):
 
@@ -72,5 +103,8 @@ class GameBuilder():
             self._buttons,
             self._bars,
             self._holes,
-            self.button_bar
+            self.button_bar,
+            self._traps,
+            self._activated_traps,
+            self._deactivated_bars
         )

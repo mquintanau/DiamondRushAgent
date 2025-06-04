@@ -1,5 +1,7 @@
 .venv
 __pycache__
-levels
 all Sprites
 temp
+.gitignore
+fix
+test.py

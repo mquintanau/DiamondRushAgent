@@ -1,4 +1,4 @@
-from app.logic.game import GameState
+from app.logic.game.game import GameState
 
 def manhattan_distance(pos1: tuple[int, int], pos2: tuple[int, int]) -> int:
     """Calcula la distancia Manhattan entre dos posiciones (fila, columna)."""

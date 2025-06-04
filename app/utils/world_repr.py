@@ -24,9 +24,22 @@ spriteTable: dict = {
     "82": "diamond",
     "83": "floor",
     "84": "player",
+    "85": "player_key",
+    "86": "rock_button",
+    "87": "activated_trap",
+    "88": "deactivated_bars",
+    "89": "player_key",
     ##Especial
-    "85": "rock_trap",
-    "86": "trap"
+    "90": "rock_trap",
+    "91": "trap",
+    "92": "player_button",
+    "93": "player_button",
+    "94": "rock_bars",
+    "95": "player_trap",
+    "96": "player_trap",
+    "97": "player_key_button",
+    "98": "player_key_button",
+    "99": "floor"
 }
 
 charTable: dict = {
@@ -43,5 +56,13 @@ charTable: dict = {
     "bars": "B",
     "lava": "l",
     "wall": "■",
-    "rock_trap": "*"
+    "rock_trap": "*",
+    "activated_trap": "^",
+    "player_key": "pk",
+    "rock_button": "-",
+    "deactivated_bars": "_",
+    "player_button" : "pb",
+    "rock_bars": "rb",
+    "player_trap": "pt",
+    "player_key_button": "&"
 }

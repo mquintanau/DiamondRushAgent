@@ -1,9 +1,9 @@
 from __future__ import annotations
 from app.utils.world_repr import charTable
 from copy import deepcopy
-from app.logic.player import Player
+from app.logic.game.player import Player
 
-SOLID = ["wall", "lava", "hole","door","bars"]
+SOLID = ["wall", "lava", "hole","door","bars","rock"]
 
 class GameState():
     def __init__(self, static_map: list[list[str]],
@@ -16,7 +16,10 @@ class GameState():
                 buttons: list[tuple[int,int]],
                 bars: list[tuple[int,int]],
                 holes: list[tuple[int,int]],
-                button_bar: dict[tuple[int,int],tuple[int,int]] ):
+                button_bar: dict[tuple[int,int],tuple[int,int]],
+                traps: list[tuple[int,int]],
+                activated_traps:list[tuple[int,int]],
+                deactivated_bars:list[tuple[int,int]]):
         
         self._static_map = static_map
         self._player = player
@@ -28,7 +31,10 @@ class GameState():
         self._buttons = buttons
         self._bars = bars
         self._holes = holes
+        self._traps = traps
+        self._deactivated_bars = deactivated_bars
 
+        self.activated_traps = activated_traps
         self.button_bar = button_bar #Almacena la logica de que boton abre que puerta
 
         self.walls = {charTable[key] for key in SOLID}
@@ -42,6 +48,10 @@ class GameState():
         
         if pos in self._rocks: return False
 
+        if pos in self.activated_traps: return False
+
+        if pos in self._bars:return False
+        
         #Si todos los diamantes fueron recogidos puedo entrar a la meta
         if pos == self._goal and len(self._diamonds):
             return False
@@ -74,6 +84,9 @@ class GameState():
         new_bars = self._bars.copy()
         new_player = self._player.copy()
         new_static_map = deepcopy(self._static_map)
+        new_traps = self._traps.copy()
+        new_activated_traps = self.activated_traps.copy()
+        new_deactivated_bars = self._deactivated_bars.copy()
 
         if next_pos in self._rocks and next_pos not in self._bars:
             ry, rx = ny + dy, nx + dx
@@ -90,19 +103,25 @@ class GameState():
                 if (ry,rx) in self._buttons:
                     bar_to_open = self.button_bar.get((ry,rx))
                     if bar_to_open:
+                        new_deactivated_bars.append(bar_to_open)
+                        new_bars.remove(bar_to_open)
                         y, x = bar_to_open
                         new_static_map[y][x] = charTable["floor"]
                 # Si la piedra suelta un boton
                 # Si suelto un boton
-                if next_pos in self._buttons:
+                """if next_pos in self._buttons:
                     bar_to_open = self.button_bar.get(next_pos)
                     if bar_to_open:
+                        new_deactivated_bars.append(bar_to_open)
+                        new_bars.remove(bar_to_open)
                         y, x = bar_to_open
-                        new_static_map[y][x] = charTable["floor"]
+                        new_static_map[y][x] = charTable["floor"]"""
                 # Si suelto un boton
                 if (py, px) in self._buttons:
                     bar_to_close = self.button_bar.get((py,px))
                     if bar_to_close:
+                        new_deactivated_bars.remove(bar_to_close)
+                        new_bars.append(bar_to_close)
                         y, x = bar_to_close
                         new_static_map[y][x] = charTable["bars"]
 
@@ -117,8 +136,10 @@ class GameState():
             else:
                 return self
             # Si estaba sobre trampa, cambiarla a pared
-            if self._static_map[py][px] == charTable["trap"]:
-                new_static_map[py][px] = charTable["wall"]
+            if (py,px) in self._traps:
+                new_static_map[py][px] = charTable["activated_trap"]
+                new_activated_traps.append((py,px))
+                new_traps.remove((py,px))
 
             
             # Verificar diamantes no es necesario aquí porque no hay diamante en posición de roca
@@ -147,19 +168,25 @@ class GameState():
                 new_player.has_key = True
 
             # Si estaba sobre trampa, cambiarla a pared
-            if self._static_map[py][px] == charTable["trap"]:
-                new_static_map[py][px] = charTable["wall"]
+            if (py,px) in self._traps:
+                new_static_map[py][px] = charTable["activated_trap"]
+                new_activated_traps.append((py,px))
+                new_traps.remove((py,px))
 
             # Si piso un boton
             if next_pos in self._buttons:
                 bar_to_open = self.button_bar.get(next_pos)
                 if bar_to_open:
+                    new_deactivated_bars.append(bar_to_open)
+                    new_bars.remove(bar_to_open)
                     y, x = bar_to_open
                     new_static_map[y][x] = charTable["floor"]
             # Si suelto un boton
             if (py, px) in self._buttons:
                 bar_to_close = self.button_bar.get((py,px))
                 if bar_to_close:
+                    new_deactivated_bars.remove(bar_to_close)
+                    new_bars.append(bar_to_close)
                     y, x = bar_to_close
                     new_static_map[y][x] = charTable["bars"]
 
@@ -182,7 +209,10 @@ class GameState():
             buttons=new_buttons,
             bars=new_bars,
             holes=new_holes,
-            button_bar=self.button_bar
+            button_bar=self.button_bar,
+            traps=new_traps,
+            activated_traps=new_activated_traps,
+            deactivated_bars= new_deactivated_bars
         )
 
     def generar_posibles_estados(self) -> list[GameState]:
@@ -205,7 +235,8 @@ class GameState():
                 self._keys == other._keys and
                 self._doors == other._doors and
                 self._buttons == other._buttons and
-                self._bars == other._bars)
+                self._bars == other._bars and
+                self._holes == other._holes)
 
     def __hash__(self):
         # Usamos tuplas inmutables para hacer hash
@@ -218,7 +249,10 @@ class GameState():
             tuple(self._keys),
             tuple(self._doors),
             tuple(self._buttons),
-            tuple(self._bars)
+            tuple(self._bars),
+            tuple(self._holes),
+            tuple(self._traps),
+            tuple(self.activated_traps)
         ))
 
     def __str__(self):
@@ -273,5 +307,7 @@ class GameState():
             f"Buttons: {self._buttons}\n"
             f"Bars: {self._bars}\n"
             f"Holes: {self._holes}\n"
+            f"Traps: {self._traps}\n"
+            f"Traps_Active: {self.activated_traps}\n"
             f"Button_Bar:{self.button_bar}"
         )

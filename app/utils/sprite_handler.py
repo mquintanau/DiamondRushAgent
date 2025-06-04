@@ -4,8 +4,6 @@ from app.utils.world_repr import *
 import os
 import logging
 
-logger = logging.getLogger(__name__)
-
 class SpriteManager:
     def __init__(self, sprites_path, special_sprites_path):
         self.sprites_path = sprites_path
@@ -26,7 +24,7 @@ class SpriteManager:
                     imagen = cargar_imagen(ruta_completa, "L")
                     lista.append(imagen)
                 except Exception as e:
-                    logger.warning(f"No se pudo cargar sprite {archivo} ({tipo}): {e}")
+                    print(f"No se pudo cargar sprite {archivo} ({tipo}): {e}")
         return lista
     
     def buscar_sprite_en_lista(self,img, spritesList,thres=IMAGE_THRESHOLD):
