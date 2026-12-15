@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+pillow
+scikit-image
+matplotlib
+pandas
+anthropic

@@ -1,0 +1,23 @@
+{
+ "plan": "LLLLLLDRLUUUUUUUUURURRDRDDDURRDRULLLDDDLLD",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LLLLLLDRLUUUUUUUURURRDRDDDURRDRULLLDDDLLD"
+   },
+   "error": false,
+   "result": "Se ejecutaron 17 de 41 movimientos. El movimiento 18 ('R') era invalido; la secuencia se detuvo ahi.\nMovimientos usados: 17\nJugador en (5, 1); llave: no; diamantes restantes: 8; rocas: 0; hoyos: 0; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..####\n 4  #.*.*.####\n 5  #@###.##.#\n 6"
+  },
+  {
+   "turn": 2,
+   "tool": "mover",
+   "input": {
+    "secuencia": "URURRDRDDDURRDRULLLDDDLLD"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 42 movimientos."
+  }
+ ]
+}

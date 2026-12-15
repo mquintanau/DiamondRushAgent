@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secretos (API keys)
+.env
+
+# macOS
+.DS_Store
+
+# Archivos auxiliares de LaTeX (los PDF sí se versionan)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz

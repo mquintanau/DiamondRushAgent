@@ -1,0 +1,14 @@
+{
+ "plan": "LLLLLLDRULUUUUUUUURRUDRRDDDRRULLDDDLLD",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LLLLLLDRULUUUUUUUURRUDRRDDDRRULLDDDLLD"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 38 movimientos."
+  }
+ ]
+}

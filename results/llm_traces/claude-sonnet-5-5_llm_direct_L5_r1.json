@@ -1,0 +1,50 @@
+{
+ "plan": "RRRLRRLDDDDRDLLLDRRDDRDRURRUUUUUUUUULDRDDDLLLLDDLLDLUUUUUUU",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RRRLDDDDRDLLLDLR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 4 de 16 movimientos. El movimiento 5 ('D') era invalido; la secuencia se detuvo ahi.\nMovimientos usados: 4\nJugador en (4, 3); llave: no; diamantes restantes: 8; rocas: 2; hoyos: 2; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #G#####**#\n 4  #.X@.k#**#\n 5  #t##R###D#\n 6  #"
+  },
+  {
+   "turn": 2,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RRLDDDDRDLLL"
+   },
+   "error": false,
+   "result": "Se ejecutaron 12 de 12 movimientos.\nMovimientos usados: 16\nJugador en (9, 2); llave: si; diamantes restantes: 8; rocas: 2; hoyos: 2; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #G#####**#\n 4  #.X...#**#\n 5  #t##.###D#\n 6  #*#...##O#\n 7  #*#......#\n 8  #O#......#\n 9  #R@...#..#\n10  #.."
+  },
+  {
+   "turn": 3,
+   "tool": "mover",
+   "input": {
+    "secuencia": "DRRDDRDRULRRUUUUU"
+   },
+   "error": false,
+   "result": "Se ejecutaron 9 de 17 movimientos. El movimiento 10 ('L') era invalido; la secuencia se detuvo ahi.\nMovimientos usados: 25\nJugador en (12, 6); llave: si; diamantes restantes: 6; rocas: 2; hoyos: 2; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #G#####**#\n 4  #.X...#**#\n 5  #t##.###D#\n 6"
+  },
+  {
+   "turn": 4,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RRUUUUUUUUULDRDDD"
+   },
+   "error": false,
+   "result": "Se ejecutaron 17 de 17 movimientos.\nMovimientos usados: 42\nJugador en (7, 8); llave: no; diamantes restantes: 2; rocas: 1; hoyos: 1; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #G#####..#\n 4  #.X...#..#\n 5  #t##.###.#\n 6  #*#...##.#\n 7  #*#.....@#\n 8  #O#......#\n 9  #R....#..#\n10  #.."
+  },
+  {
+   "turn": 5,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LLLLDDLLDLUUUUUUUU"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 59 movimientos."
+  }
+ ]
+}

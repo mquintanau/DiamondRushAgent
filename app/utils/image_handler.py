@@ -1,7 +1,6 @@
 import cv2
 from PIL import Image
 from shutil import copy2
-import app.render.window as dw
 import numpy as np
 from skimage.metrics import structural_similarity as ssim
 from app.utils.constants import *

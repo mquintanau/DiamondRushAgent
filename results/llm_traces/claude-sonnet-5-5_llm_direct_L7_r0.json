@@ -1,0 +1,23 @@
+{
+ "plan": "RURDDDDLDLLDDDDUURRRRRRURLUURUUDDLDDDLLDDD",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RURDDDDLDLLDDDDUURRRRR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 22 de 22 movimientos.\nMovimientos usados: 22\nJugador en (10, 6); llave: no; diamantes restantes: 4; rocas: 16; hoyos: 0; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  ##R..R##.#\n 4  #R...R.#.#\n 5  #.R#.#R#*#\n 6  #R.R.R##R#\n 7  ##R...#k*#\n 8  #...#R#.R#\n 9  #.##R.#.*#\n10  #"
+  },
+  {
+   "turn": 2,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RURLUURUUDDLDDDLLDDD"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 42 movimientos."
+  }
+ ]
+}

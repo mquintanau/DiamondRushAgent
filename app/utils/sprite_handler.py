@@ -17,7 +17,7 @@ class SpriteManager:
 
     def _cargar_lista_sprites(self, ruta, tipo):
         lista = []
-        for archivo in os.listdir(ruta):
+        for archivo in sorted(os.listdir(ruta)):  # el indice del sprite depende del orden
             ruta_completa = os.path.join(ruta, archivo)
             if os.path.isfile(ruta_completa):
                 try:

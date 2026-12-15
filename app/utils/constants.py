@@ -1,6 +1,10 @@
-import pyautogui,os
+import os
 
-WIDTH, HEIGHT = pyautogui.size()
+try:  # pyautogui solo es necesario para jugar en el navegador
+    import pyautogui
+    WIDTH, HEIGHT = pyautogui.size()
+except Exception:  # entorno sin pantalla (experimentos offline)
+    WIDTH, HEIGHT = 1920, 1080
 BAR_NAV = (16,149)
 #BLOCK_SIZE = 58
 #BAR_NAV = (20,155)

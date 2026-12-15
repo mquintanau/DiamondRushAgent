@@ -1,0 +1,345 @@
+\documentclass[conference,10pt]{IEEEtran}
+% Compilar:  latexmk -pdf articulo.tex   (desde la carpeta paper/)
+
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\graphicspath{{../results/figures/}}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\begin{document}
+
+\title{¿Buscar, descomponer o preguntarle a un LLM?\\
+Agentes para un rompecabezas con recursos irreversibles}
+
+% TODO: completar nombres, afiliación y correo de todos los autores.
+\author{\IEEEauthorblockN{Manuel Quintana}
+\IEEEauthorblockA{Introducción a la Inteligencia Artificial, 2026-II}}
+
+\maketitle
+
+\begin{abstract}
+Estudiamos qué tipo de agente resuelve mejor los niveles de \emph{Diamond Rush},
+un rompecabezas de cuadrícula con acciones irreversibles (trampas que se cierran,
+rocas que se consumen en hoyos, llaves de un solo uso y botones que abren rejas).
+Partimos de un agente público que combina visión por computador con una búsqueda
+etiquetada como A* y mostramos que en realidad es una búsqueda voraz con una
+heurística no admisible: sus soluciones son 22\,\% más largas que las óptimas.
+Sobre un entorno propio, validado contra el modelo original, comparamos BFS, A*,
+A* ponderado y búsqueda voraz con un agente jerárquico basado en submetas, un
+agente con estado de creencia para la parte no observable del nivel y dos
+agentes basados en un modelo de lenguaje (Claude Sonnet 5.5): uno que elige
+submetas que A* ejecuta y otro que mueve al jugador directamente. La búsqueda
+óptima resuelve 13 de 18 niveles; el agente jerárquico, 17. Ambos agentes LLM
+resolvieron los 108 episodios (18 niveles $\times$ 3 repeticiones $\times$ 2
+agentes), con soluciones 9--11\,\% por encima del óptimo, y encontraron las
+soluciones más cortas conocidas en tres niveles donde A* no termina, a un costo
+de unos US\$0.14 por episodio. Discutimos por qué estos resultados no
+contradicen la evidencia de que los LLM planifican mal por sí solos: en nuestro
+diseño, el simulador y A* actúan como verificadores.
+\end{abstract}
+
+\begin{IEEEkeywords}
+búsqueda heurística, A*, planificación jerárquica, estados de creencia,
+modelos de lenguaje, agentes.
+\end{IEEEkeywords}
+
+% ============================================================================
+\section{Introducción}
+
+Los rompecabezas de tipo \emph{Sokoban} son un banco de pruebas clásico para la
+búsqueda: empujar cajas en una cuadrícula ya es PSPACE-completo
+\cite{culberson1998sokoban}, y resolverlos en la práctica exige conocimiento del
+dominio para detectar estados sin salida \cite{junghanns2001sokoban}.
+\emph{Diamond Rush} añade a ese núcleo varios recursos que se consumen: trampas
+que se vuelven pared al pisarlas, hoyos que una roca rellena para siempre, llaves
+de un solo uso y botones que solo mantienen abierta su reja mientras algo los
+presiona. Un error temprano puede dejar el nivel sin solución muchos movimientos
+después, que es justo lo que hace difícil planificar.
+
+En términos de Russell y Norvig \cite{russell2021aima}, un agente que resuelve un
+nivel es un \emph{agente basado en metas} que formula un problema de búsqueda
+(cap.~3). Pero hay al menos tres formas de construirlo: buscar en el espacio de
+estados completo, descomponer el problema en submetas (planificación jerárquica,
+cap.~11 \cite{sacerdoti1974abstrips}) o delegar el razonamiento de alto nivel en
+un modelo de lenguaje grande (LLM). Esta última opción es polémica: los LLM
+generan planes ejecutables en muy pocos casos cuando trabajan solos
+\cite{valmeekam2023planning}, aunque pueden ser útiles si un planificador o un
+verificador externo revisa lo que proponen \cite{kambhampati2024llmmodulo,liu2023llmp},
+y los agentes que intercalan razonamiento y acción \cite{yao2023react,shinn2023reflexion}
+siguen lejos de resolver juegos difíciles \cite{paglieri2025balrog}.
+
+Nuestra pregunta es: \emph{¿qué tipo de agente resuelve mejor un rompecabezas con
+recursos irreversibles, y qué aporta realmente un LLM cuando se le combina con
+búsqueda clásica?} Las contribuciones son:
+(i) una auditoría del agente público de partida \cite{medina_diamondrush} y un
+entorno reproducible validado contra él;
+(ii) una comparación de algoritmos de búsqueda en éxito, costo y optimalidad;
+(iii) un agente jerárquico cuyas piezas justificamos con ablaciones;
+(iv) agentes con estado de creencia para la parte no observable del nivel, y
+(v) dos agentes LLM evaluados con repeticiones y con todos sus planes validados.
+
+% ============================================================================
+\section{Metodología}
+
+\subsection{Dominio y entorno}
+
+Un nivel es una cuadrícula de $15\times10$ celdas. El estado contiene la posición
+del jugador, si lleva una llave y los conjuntos de rocas, diamantes, llaves,
+puertas, hoyos y trampas activadas; las paredes, la lava, los botones y las rejas
+son fijos. Las acciones son los cuatro movimientos, cada uno de costo~1, y la
+meta es llegar a la salida con todos los diamantes recogidos. Una reja está
+abierta mientras el jugador o una roca pisen su botón. La Fig.~\ref{fig:nivel}
+muestra el nivel~14.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{fig0_nivel14}
+\caption{Nivel 14 en nuestro entorno (izquierda) y la observación textual que
+recibe el LLM (derecha). Círculo negro/\texttt{@}: jugador; rombos/\texttt{*}:
+diamantes; círculos café/\texttt{R}: rocas; cuadro oscuro/\texttt{O}: hoyo;
+triángulos/\texttt{b}: botones; barras/\texttt{|}: rejas; \texttt{k}/\texttt{D}:
+llave y puerta; \texttt{G}: meta.}
+\label{fig:nivel}
+\end{figure}
+
+El agente original \cite{medina_diamondrush} captura el juego en el navegador,
+reconoce cada celda comparando sprites con SSIM \cite{wang2004ssim}, construye un
+modelo de estados y busca. Reutilizamos su visión solo para extraer los 20 niveles
+y construimos un entorno inmutable y sin interfaz, unas 3 veces más rápido por
+nodo. Para asegurar que ambos modelos son equivalentes, reproducimos cada plan de
+nuestro entorno, paso a paso, en el modelo original. Coinciden en 12 de 13
+niveles; la única divergencia se debe a un error del original, que no recoge un
+diamante que estaba debajo de una roca empujada a un hoyo. En los niveles con
+varios botones, el mapeo botón$\to$reja se infirió descartando las permutaciones
+bajo las cuales el nivel no tiene solución. En 18 niveles el mapeo es único o
+está documentado en el código original, y esos forman el banco de observabilidad
+completa. Los niveles 18 y 19 quedan ambiguos y, junto con los niveles 8, 9, 14 y 17, se usan
+para estudiar la exploración.
+
+\subsection{Búsqueda}
+
+Comparamos BFS, A* \cite{hart1968astar}, A* ponderado (WA*, $f=g+w\,h$, $w\in\{2,5\}$)
+\cite{pohl1970wastar} y búsqueda voraz (\emph{Greedy}, $f=h$), todos con búsqueda en
+grafo. La heurística admisible sale de un \emph{problema relajado}
+\cite[cap.~3]{russell2021aima}, \cite{bonet2001planning}: si solo paredes y lava
+bloquean el paso, la distancia $D(a,b)$ en ese grafo es una cota inferior, y
+\begin{equation}
+h(s)=\max_{d\in\text{diamantes}(s)} \big[D(p,d)+D(d,\text{meta})\big]
+\end{equation}
+es admisible porque cualquier solución debe visitar cada diamante y después llegar
+a la meta. Al auditar el agente original encontramos que el término de costo
+acumulado $g$ estaba comentado y que su heurística (una suma ponderada) no es
+admisible, así que se trata de una búsqueda voraz y no de A*. La portamos tal cual
+como ``Greedy + $h$ original''. Cada corrida tiene un presupuesto de 60\,s y
+$2\times10^6$ nodos.
+
+\subsection{Agente jerárquico}
+
+El agente elige submetas (recoger un diamante, tomar una llave, abrir una puerta,
+rellenar un hoyo con una roca, poner una roca sobre un botón, ir a la meta) y
+resuelve cada una con A*. Descomponer así no es gratis, porque las submetas
+interactúan \cite[cap.~11]{russell2021aima}, y cada componente responde a una
+falla concreta:
+(a) \emph{vuelta atrás} en profundidad sobre la secuencia de submetas, ordenadas
+de la más cercana a la más lejana;
+(b) \emph{elección de roca}: la submeta puede fijar qué roca usar;
+(c) \emph{protección de botones} contra el \emph{clobbering}, es decir, que el plan de
+una submeta deshaga lo que logró otra (sacar una roca de un botón);
+(d) \emph{mínimo compromiso} con los hoyos: no gastar rocas en hoyos ajenos a la
+submeta si hay alternativa;
+(e) \emph{detección de callejones sin salida} con alcanzabilidad relajada.
+Si el agente falla, un \emph{portafolio} recurre a WA* ($w=3$).
+
+\subsection{Observabilidad parcial}
+
+Cuando el agente no conoce el mapeo botón$\to$reja, mantiene un estado de creencia:
+el conjunto de mapeos consistentes con lo observado \cite[cap.~4]{russell2021aima}.
+Comparamos tres estrategias: \emph{sondear y reiniciar}, que es la del agente original
+(probar cada botón y reiniciar el nivel); \emph{descartar irresolubles y sondear},
+que elimina antes de actuar las hipótesis bajo las cuales el nivel no tiene
+solución; y \emph{optimista}, que planifica con la hipótesis más probable y
+replanifica cuando lo observado la refuta. Medimos los movimientos extra frente a
+un oráculo que conoce el mapeo, promediando sobre todos los mapeos posibles con
+solución.
+
+\subsection{Agentes LLM}
+
+Usamos Claude Sonnet 5.5 \cite{anthropic2026docs} mediante la API, con razonamiento
+adaptativo, esfuerzo medio y un bucle de uso de herramientas en el estilo de ReAct
+\cite{yao2023react} de hasta 60 turnos. En cada turno el modelo recibe el mapa en
+ASCII (Fig.~\ref{fig:nivel}), el inventario y el resultado de su última acción.
+\textbf{LLM planner + A*}: además recibe la lista de submetas candidatas con su
+costo estimado por A*, y sus herramientas son \texttt{ejecutar\_submeta} y
+\texttt{deshacer}. Es la misma interfaz que usa el agente jerárquico; solo cambia
+quién decide el orden y cuándo retroceder. \textbf{LLM directo}: escribe secuencias de
+movimientos (\texttt{mover}) y puede \texttt{reiniciar}. En ambos casos el simulador
+rechaza los movimientos inválidos y avisa cuando detecta un callejón sin salida.
+Corrimos 3 repeticiones por nivel y agente; el costo total fue de US\$15.
+
+\subsection{Métricas}
+
+Éxito; longitud de la solución; exceso sobre el óptimo, calculado en los 13 niveles
+donde BFS o A* terminan; nodos expandidos; tiempo, y costo en dólares para los LLM.
+Todos los planes de los LLM se reprodujeron en nuestro entorno y en el modelo
+original.
+
+% ============================================================================
+\section{Resultados}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_exito_por_nivel}
+\caption{Niveles resueltos por agente (número: longitud de la solución;
+$\times$: sin solución dentro del presupuesto). En las filas LLM se muestra la
+media de 3 episodios; los 108 episodios se resolvieron.}
+\label{fig:matriz}
+\end{figure*}
+
+\subsection{Búsqueda frente a descomposición}
+
+La Tabla~\ref{tab:busqueda} y la Fig.~\ref{fig:matriz} resumen el banco de 18 niveles.
+\textbf{La búsqueda óptima no escala}: BFS y A* agotan el presupuesto en los niveles
+con muchas rocas (6, 10, 11, 17 y 20), porque el número de configuraciones de rocas
+crece combinatoriamente. La mediana de nodos expandidos ordena a los algoritmos tal
+como predice la teoría (BFS 262\,k, A* 35\,k, WA*$_2$ 8.7\,k, WA*$_5$ 5.1\,k,
+Greedy 2.8\,k), a cambio de soluciones peores. \textbf{El agente original no es
+óptimo}: sus soluciones son en promedio 22\,\% más largas que las óptimas (63\,\%
+en el nivel 16). Además, varios de sus fracasos se debían a la implementación y no
+al algoritmo: con la misma heurística, nuestro entorno procesa unos 8.8\,k nodos/s
+frente a 3.1\,k, y pasa de resolver 9 a 12 de los 14 niveles comparables.
+\textbf{El agente jerárquico} resuelve 17 niveles, con una mediana de 23 llamadas a
+A* y alrededor de 1\,s por nivel, y es el único agente clásico que resuelve el
+nivel~10. Paga esa cobertura con soluciones 12\,\% más largas. No resuelve el nivel 11,
+que exige reacomodar rocas varias veces y que la búsqueda voraz sí resuelve; el
+portafolio cubre los 18 niveles.
+
+\begin{table}[t]
+\caption{Resultados en los 18 niveles con observabilidad completa}
+\label{tab:busqueda}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Agente & Resueltos & Exceso (\%)$^a$ & Costo$^b$ \\
+\midrule
+BFS & 11/18 & 0.0 & 262\,k \\
+A* ($h$ admisible) & 13/18 & 0.0 & 35\,k \\
+WA* ($w=2$) & 14/18 & 0.8 & 8.7\,k \\
+WA* ($w=5$) & 14/18 & 5.1 & 5.1\,k \\
+Greedy + $h$ original & 16/18 & 22.2 & 2.8\,k \\
+Greedy + $h$ admisible & 15/18 & 20.1 & 14\,k \\
+Jerárquico & 17/18 & 12.3 & 14\,k \\
+Portafolio & 18/18 & 12.3 & 14\,k \\
+\midrule
+LLM planner + A* & 54/54 & 10.5 & US\$0.16 \\
+LLM directo & 54/54 & 9.2 & US\$0.12 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^a$Media sobre los niveles con óptimo conocido.
+$^b$Nodos expandidos (mediana) o dólares por episodio.
+\end{table}
+
+\subsection{Ablación del agente jerárquico}
+
+Sin vuelta atrás, el agente resuelve solo 7 niveles (frente a 17): comprometerse con
+la submeta más cercana es fatal cuando hay trampas y rocas. Sin elegir la roca
+concreta resuelve 15, y sin proteger los botones, 16, porque en el nivel 14 el plan para abrir
+una puerta sacaba una roca de un botón. La detección de callejones sin salida no
+cambia la cobertura, pero sin ella el agente hace de 2.3 a 3.5 veces más llamadas a A*
+en los niveles 13 y~17. El mínimo compromiso con los hoyos fue indispensable en el
+nivel~14: sin él, el plan óptimo para ``recoger un diamante'' tiraba a un hoyo la
+única roca libre.
+
+\subsection{Exploración bajo observabilidad parcial}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_exploracion}
+\caption{Movimientos extra frente a un oráculo que conoce el mapeo botón$\to$reja,
+promediados sobre los mapeos posibles con solución.}
+\label{fig:exploracion}
+\end{figure}
+
+Razonar antes de actuar paga (Fig.~\ref{fig:exploracion}). Descartar las hipótesis
+bajo las cuales el nivel no tiene solución deja una sola en los niveles 8 y 9: cero
+exploración, frente a 21 movimientos y 2 reinicios de la estrategia original en el
+nivel~9. En el nivel 14 reduce las hipótesis de 24 a 2. La estrategia optimista es la mejor en los niveles 14 y 17, pero
+la peor en el 19 (+25.5 movimientos), porque refutar ahí una hipótesis equivocada
+exige avanzar mucho. Ninguna estrategia domina: es el dilema clásico entre el valor de
+la información y la explotación.
+
+\subsection{Agentes LLM}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig5_llm_vs_clasicos}
+\caption{Exceso de longitud sobre la mejor solución conocida, obtenida por
+cualquier agente. LLM: media de 3 episodios; $\times$: no resuelto.}
+\label{fig:llm}
+\end{figure}
+
+Los dos agentes LLM resolvieron los 108 episodios, incluido el nivel 11, donde falla
+el agente jerárquico (Tabla~\ref{tab:busqueda}, Fig.~\ref{fig:llm}). Los 96 planes
+que guardamos completos son válidos también en el modelo original. Con el mismo
+ejecutor A* y las mismas submetas que el agente jerárquico, el planner LLM obtiene
+soluciones más cortas en promedio (10.5\,\% de exceso frente a 12.3\,\%; óptimas en
+18 de 39 episodios). Es decir, \emph{el LLM elige mejor el orden de las submetas que la
+regla ``la más cercana primero''}. El LLM directo encontró las soluciones más cortas
+conocidas en los niveles 6 (89 movimientos frente a 121 de Greedy), 17 (92 frente a
+96) y 20 (85 frente a 109), donde A* no termina. Ninguno de los dos domina: el
+directo es mejor en 6, 9, 11, 13 y 16, y el planner en 10, 12, 15 y 17. Además, el
+directo es más variable (desviación estándar de 7.2 movimientos entre repeticiones,
+frente a 3.3), con los mejores y los peores episodios.
+
+Las trazas muestran un retroceso \emph{dirigido}. En el nivel 14, el planner gasta en un
+hoyo la roca que más tarde necesita un botón, y lo diagnostica él mismo
+(``Sin roca para el botón (7,8): hay que rehacer desde antes de rellenar el
+hoyo''). Deshace exactamente hasta esa decisión y reserva la roca; el agente
+jerárquico necesitó 268 retrocesos cronológicos en ese mismo nivel. El precio es
+el costo: unos 70\,s y US\$0.14 por episodio, frente a cerca de 1\,s y costo nulo
+del agente jerárquico.
+
+% ============================================================================
+\section{Discusión y limitaciones}
+
+Nuestros resultados no contradicen la evidencia de que los LLM planifican mal
+solos \cite{valmeekam2023planning}. En los dos agentes, el simulador actúa como
+verificador \cite{kambhampati2024llmmodulo}: rechaza los movimientos inválidos,
+avisa de los callejones sin salida y, en el planner, A* garantiza que cada submeta
+se ejecute de forma correcta. El LLM aporta lo que la búsqueda no tiene
+barato: una heurística global sobre el orden de las submetas y la capacidad de
+explicar un fracaso y retroceder a la decisión que lo causó.
+
+Limitaciones: (1) hay 3 repeticiones por nivel, un solo modelo y un solo nivel de
+esfuerzo, lo que no alcanza para pruebas de significancia entre los dos LLM;
+(2) el agente directo no está ``solo'': sin los avisos del simulador
+(54 movimientos inválidos en total) su desempeño probablemente bajaría;
+(3) los niveles provienen de un juego comercial, así que no podemos descartar que el
+modelo haya visto soluciones; (4) las reglas del entorno se infirieron y validaron
+contra el modelo del agente original, no contra el juego real (rocas sobre
+diamantes, placas de presión), y (5) la comparación de costo es asimétrica: los
+agentes clásicos corren en local y el LLM depende de una API externa.
+
+% ============================================================================
+\section{Conclusiones}
+
+En un rompecabezas con recursos irreversibles, la búsqueda óptima es la referencia de
+calidad, pero no escala más allá de unos pocos objetos móviles. Descomponer en
+submetas escala, siempre que se resuelvan las interacciones entre submetas con vuelta atrás,
+protección de botones y mínimo compromiso. Combinar un LLM con búsqueda resolvió todos
+los niveles con soluciones de calidad comparable a la de los mejores agentes clásicos
+que escalan, a cambio de costo y latencia. El LLM rinde más como \emph{planificador
+verificado} que como sustituto de la búsqueda. Como trabajo futuro planteamos medir
+el agente directo sin retroalimentación simbólica, probar otros modelos y validar los
+planes en el juego real.
+
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

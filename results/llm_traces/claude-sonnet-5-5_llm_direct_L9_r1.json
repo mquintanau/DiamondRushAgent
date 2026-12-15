@@ -1,0 +1,50 @@
+{
+ "plan": "LDLLULDRRRDDRRLLLLLRRDRRRRLLLLLDDDRRRRUDRLLDDDUUULLLLDDRDLRRUUDDLLUUURRRURDDURRDDRD",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LDLLULD"
+   },
+   "error": false,
+   "result": "Se ejecutaron 7 de 7 movimientos.\nMovimientos usados: 7\nJugador en (4, 1); llave: no; diamantes restantes: 10; rocas: 3; hoyos: 0; rejas cerradas: [(8, 2), (11, 7)]\nMapa:\n    0123456789\n 2  ##########\n 3  #........#\n 4  #@.......#\n 5  #R##_#####\n 6  #*..R**.##\n 7  ##......b#\n 8  ##|#######\n 9  #..#."
+  },
+  {
+   "turn": 2,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RRRDDRRLLLLLRRDRRRR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 19 de 19 movimientos.\nMovimientos usados: 26\nJugador en (7, 7); llave: no; diamantes restantes: 7; rocas: 3; hoyos: 0; rejas cerradas: [(11, 7)]\nMapa:\n    0123456789\n 2  ##########\n 3  #........#\n 4  #........#\n 5  #R##_#####\n 6  #.......##\n 7  ##.....@R#\n 8  ##_#######\n 9  #..#..*..#\n"
+  },
+  {
+   "turn": 3,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LLLLLDDDRRRRUDRLLDDDUUULLLLDDRDLRRUU"
+   },
+   "error": false,
+   "result": "Se ejecutaron 36 de 36 movimientos.\nMovimientos usados: 62\nJugador en (11, 3); llave: no; diamantes restantes: 1; rocas: 3; hoyos: 0; rejas cerradas: [(11, 7)]\nMapa:\n    0123456789\n 2  ##########\n 3  #........#\n 4  #........#\n 5  #R##_#####\n 6  #.......##\n 7  ##......R#\n 8  ##_#######\n 9  #..#.....#"
+  },
+  {
+   "turn": 4,
+   "tool": "mover",
+   "input": {
+    "secuencia": "DDLLUUURRRURDDLRLLUUUR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 14 de 22 movimientos. El movimiento 15 ('L') era invalido; la secuencia se detuvo ahi.\nMovimientos usados: 76\nJugador en (11, 5); llave: no; diamantes restantes: 1; rocas: 3; hoyos: 0; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #........#\n 4  #........#\n 5  #R##_#####\n "
+  },
+  {
+   "turn": 5,
+   "tool": "mover",
+   "input": {
+    "secuencia": "URRDDRD"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 83 movimientos."
+  }
+ ]
+}

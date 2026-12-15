@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Buscar, descomponer o preguntarle a un LLM? — Diamond Rush</title>
+
+<!-- ===========================================
+     FUENTES
+     Oscuras: Bricolage Grotesque (titulares) + JetBrains Mono (detalles)
+     Claras:  Newsreader (titulares) + Hanken Grotesk (texto) + JetBrains Mono
+     =========================================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Hanken+Grotesk:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+
+<style>
+/* ===========================================
+   TEMA (variables). Cambia aquí colores y tipografías de todo el deck.
+   =========================================== */
+:root {
+    /* Claro: papel crema + tinta cobalto (dos colores) */
+    --paper: #F0EBDE;
+    --paper-2: #E6E0CE;
+    --ink: #1F2BE0;
+    --ink-soft: #5560E5;
+    --grid: rgba(31, 43, 224, 0.10);
+    --ink-faint: rgba(31, 43, 224, 0.18);
+
+    /* Oscuro: azul noche + colores del tablero propio */
+    --night: #121829;
+    --night-2: #1B2440;
+    --chalk: #F2EEE6;
+    --mute: #9AA4BC;
+    --cell: #1A2236;
+    --wall: #0D1220;
+    --blue: #4C9BFF;
+    --orange: #FF7A3D;
+    --rock: #B07A45;
+    --green: #22C39A;
+
+    --f-dark: 'Bricolage Grotesque', 'Helvetica Neue', sans-serif;
+    --f-serif: 'Newsreader', Georgia, serif;
+    --f-sans: 'Hanken Grotesk', 'Helvetica Neue', sans-serif;
+    --f-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --stage-bg: #07090F;
+    --slide-bg: var(--paper);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css, completo)
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   TRANSICIÓN ENTRE DIAPOSITIVAS + REVELADO ESCALONADO
+   .reveal entra cuando su diapositiva está visible; --d = retraso.
+   =========================================== */
+.slide { transition: opacity .35s ease, visibility .35s; }
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.slide.visible .reveal { opacity: 1; transform: none; }
+.reveal.fade { transform: none; }
+
+/* ===========================================
+   DIAPOSITIVAS CLARAS (cuadrícula cobalto)
+   =========================================== */
+.light { background: var(--paper); color: var(--ink); font-family: var(--f-sans); }
+.light::before {               /* papel milimetrado permanente */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px),
+                      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+}
+.hair { position: absolute; left: 80px; right: 80px; height: 1.5px; background: var(--ink); }
+.hair.t { top: 30px; } .hair.b { bottom: 24px; }
+.chrome {
+    position: absolute; left: 80px; right: 80px; bottom: 46px;
+    display: flex; justify-content: space-between;
+    font: 400 20px var(--f-mono); letter-spacing: .06em; color: var(--ink);
+}
+.chrome .hint { opacity: .45; }
+.frame { position: absolute; left: 80px; right: 80px; top: 96px; bottom: 120px; }
+.topbar {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 48px;
+    border-bottom: 1.5px solid var(--ink); padding-bottom: 20px;
+}
+.topbar h2 { font: 400 80px/1 var(--f-serif); letter-spacing: -.005em; max-width: 1400px; }
+.lab { font: 400 22px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.kick { font: 600 22px var(--f-sans); letter-spacing: .18em; text-transform: uppercase; }
+.lede { font: 400 34px/1.45 var(--f-sans); }
+.serif { font-family: var(--f-serif); font-weight: 400; }
+.it { font-style: italic; }
+
+/* Filas tipo libro mayor (índices y listas) */
+.ledger { margin-top: 28px; }
+.row {
+    display: grid; grid-template-columns: 90px 360px 1fr 230px; gap: 32px; align-items: baseline;
+    padding: 26px 0; border-bottom: 1px solid var(--ink-faint);
+}
+.row .n { font: 400 24px var(--f-mono); letter-spacing: .04em; }
+.row .name { font: 400 48px/1.05 var(--f-serif); }
+.row .desc { font: 400 30px/1.4 var(--f-sans); }
+.row .tag { font: 400 22px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; text-align: right; opacity: .75; }
+
+/* Figuras exportadas del artículo: sobre papel con marco fino */
+.figbox { background: #FBFAF6; border: 1.5px solid var(--ink); padding: 18px; }
+.figbox img { display: block; width: 100%; height: auto; }
+.figcap { font: 400 20px var(--f-mono); letter-spacing: .04em; margin-top: 12px; opacity: .8; }
+
+/* Cifra grande */
+.big { font: 400 200px/0.92 var(--f-serif); letter-spacing: -.015em; }
+.mid { font: 400 120px/0.92 var(--f-serif); letter-spacing: -.015em; }
+.stat-text { font: 400 30px/1.4 var(--f-sans); margin-top: 14px; }
+
+/* Parche tipo QR (decoración de la cuadrícula) */
+.qr { display: grid; grid-template-columns: repeat(8, 12px); gap: 3px; padding: 5px; background: var(--paper); }
+.qr i { width: 12px; height: 12px; background: var(--ink); }
+.qr i.o { background: transparent; }
+
+/* ===========================================
+   DIAPOSITIVAS OSCURAS (tablero propio)
+   =========================================== */
+.dark {
+    color: var(--chalk); font-family: var(--f-dark);
+    background: radial-gradient(1200px 800px at 78% 40%, var(--night-2) 0%, var(--night) 62%);
+}
+.dark::before {
+    content: ''; position: absolute; inset: 0; opacity: .06; pointer-events: none;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 80px 80px;
+}
+.dk-kick { font: 600 24px var(--f-mono); letter-spacing: .14em; color: var(--blue); text-transform: uppercase; }
+.dk-kick b { color: var(--orange); font-weight: 600; }
+.dk-h1 { font: 800 112px/0.98 var(--f-dark); letter-spacing: -3px; }
+.dk-h2 { font: 800 68px/1.02 var(--f-dark); letter-spacing: -1.5px; }
+.dk-h1 span, .dk-h2 span { color: var(--blue); }
+.dk-sub { font: 400 36px/1.4 var(--f-dark); color: var(--mute); }
+.dk-mono { font: 400 26px var(--f-mono); color: var(--mute); }
+.dk-mono b { color: var(--chalk); font-weight: 600; }
+.dk-page { position: absolute; right: 120px; bottom: 56px; font: 400 20px var(--f-mono); color: var(--mute); letter-spacing: .06em; }
+
+/* Tablero del nivel 14, construido por JS a partir del ASCII */
+.board { display: grid; gap: 6px; }
+.c {
+    width: var(--s, 76px); height: var(--s, 76px); border-radius: 10px; background: var(--cell);
+    display: flex; align-items: center; justify-content: center;
+    font: 600 calc(var(--s, 76px) * .45) var(--f-mono); color: var(--chalk);
+}
+.slide.visible .c { animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(300ms + var(--i) * 12ms); }
+.c.w { background: var(--wall); box-shadow: inset 0 0 0 1px #1F2840; }
+.c.d::after { content: ''; width: 40%; height: 40%; background: var(--blue); transform: rotate(45deg); box-shadow: 0 0 24px #4C9BFF99; }
+.c.r::after { content: ''; width: 63%; height: 63%; border-radius: 50%; background: var(--rock); }
+.c.h::after { content: ''; width: 66%; height: 66%; border-radius: 6px; background: #05070D; box-shadow: inset 0 0 0 2px #2A3450; }
+.c.b::after { content: ''; width: 58%; height: 48%; background: var(--orange); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.c.bar::after { content: ''; width: 80%; height: 18%; border-radius: 7px; background: var(--orange); }
+.c.door::after { content: ''; width: 68%; height: 68%; border-radius: 8px; background: var(--green); }
+.c.k { color: var(--green); }
+.c.p::after { content: ''; width: 60%; height: 60%; border-radius: 50%; background: var(--chalk); box-shadow: 0 0 0 6px #F2EEE622; }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+
+/* Video dentro de una diapositiva */
+.vid { display: block; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.45); background: #fff; }
+
+/* ===========================================
+   CONTROLES FUERA DEL ESCENARIO: progreso, contador, notas, edición
+   =========================================== */
+.progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--blue); z-index: 1001; transition: width .3s; }
+.counter { font: 400 13px var(--f-mono); color: #8a93a8; background: rgba(10,14,24,.7); padding: 6px 12px; border-radius: 20px; opacity: 0; transition: opacity .3s; }
+body:hover .counter { opacity: 1; }
+.notes-panel {
+    position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); width: min(900px, 92vw);
+    max-height: 40vh; overflow: auto; z-index: 1002; display: none;
+    background: rgba(10,14,24,.94); color: #E6E9F0; border: 1px solid #2A3450; border-radius: 12px;
+    padding: 18px 22px; font: 400 16px/1.55 var(--f-sans);
+}
+.notes-panel.show { display: block; }
+.notes-panel h4 { font: 600 12px var(--f-mono); letter-spacing: .12em; color: var(--blue); margin-bottom: 8px; }
+aside.notes { display: none; }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none;
+    transition: opacity .3s ease; border: 0; border-radius: 10px; padding: 8px 12px;
+    font: 600 13px var(--f-mono); background: #1B2440; color: #E6E9F0; cursor: pointer;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--orange); color: #121829; }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(76,155,255,.6); outline-offset: 4px; }
+</style>
+</head>
+
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ===========================================
+     01 · PORTADA (oscura)
+     =========================================== -->
+<section class="slide dark">
+    <div class="dk-kick reveal fade" style="position:absolute;left:140px;top:150px;--d:.1s">Diamond Rush · Nivel 14 · <b>9 diamantes</b></div>
+    <h1 class="dk-h1 reveal" style="position:absolute;left:140px;top:220px;width:940px;--d:.2s">¿Buscar, descomponer o preguntarle a <span>un LLM?</span></h1>
+    <p class="dk-sub reveal" style="position:absolute;left:140px;top:720px;width:900px;--d:.35s">Agentes para un rompecabezas con recursos irreversibles: búsqueda clásica, un agente jerárquico y Claude Sonnet 5.5.</p>
+    <div class="dk-mono reveal fade" style="position:absolute;left:140px;bottom:96px;width:900px;line-height:1.6;--d:.6s"><b>Manuel Quintana</b><br>Introducción a la Inteligencia Artificial · 2026-II</div>
+    <div class="board" data-board style="position:absolute;right:150px;top:110px;--s:76px" aria-label="Nivel 14 dibujado como cuadrícula"></div>
+    <aside class="notes">Portada. (Sin narración propia: el gancho empieza en la siguiente.)</aside>
+</section>
+
+<!-- ===========================================
+     02 · GANCHO (clara) — guion 0:00–0:25
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame" style="display:flex;gap:90px;align-items:center">
+        <div style="flex:1">
+            <div class="kick reveal" style="--d:.05s">Nivel 14 · el problema</div>
+            <h2 class="serif reveal" style="font-size:96px;line-height:1;letter-spacing:-.008em;margin-top:28px;--d:.15s">Nueve diamantes, una salida y rocas que no vuelven.</h2>
+            <p class="lede reveal" style="margin-top:40px;max-width:980px;--d:.3s">Cada roca que tiras a un hoyo se pierde para siempre. La que tiraste hace treinta movimientos puede ser justo la que necesitabas para abrir una reja.</p>
+            <p class="serif it reveal" style="font-size:46px;line-height:1.15;margin-top:44px;max-width:1000px;--d:.45s">¿Qué agente lo resuelve mejor: uno que busca, uno que descompone o un modelo de lenguaje?</p>
+        </div>
+        <div class="reveal" style="width:520px;--d:.25s">
+            <div class="lab" style="margin-bottom:14px">Lo que lee el LLM</div>
+            <div class="figbox" style="padding:26px 34px">
+                <pre data-ascii style="font:600 50px/1.14 var(--f-mono);letter-spacing:.22em;color:var(--ink)"></pre>
+            </div>
+            <div class="figcap" style="line-height:1.6">* diamante · R roca · O hoyo · b botón · | reja<br>D puerta · k llave · G meta · @ jugador · # pared</div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>02</span></div>
+    <aside class="notes">Este es un nivel de Diamond Rush. Hay que recoger nueve diamantes y llegar a la salida. Parece fácil, pero cada roca que tiras a un hoyo se pierde para siempre, y la que tiraste hace treinta movimientos puede ser justo la que necesitabas para abrir una reja. ¿Qué tipo de agente resuelve mejor esto: uno que busca, uno que descompone el problema, o un modelo de lenguaje?</aside>
+</section>
+
+<!-- ===========================================
+     03 · PROBLEMA (clara) — guion 0:25–1:00
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Un problema de búsqueda con recursos que se gastan</h2>
+            <span class="lab">Russell y Norvig, cap. 3</span>
+        </div>
+        <p class="lede reveal" style="margin-top:24px;--d:.15s">Estado: jugador, inventario y tablero · cuatro acciones · meta: sin diamantes y en la salida.</p>
+        <div class="ledger">
+            <div class="row reveal" style="--d:.25s"><span class="n">01</span><span class="name">Trampas</span><span class="desc">Se vuelven pared en cuanto sales de ellas.</span><span class="tag">irreversible</span></div>
+            <div class="row reveal" style="--d:.33s"><span class="n">02</span><span class="name">Rocas y hoyos</span><span class="desc">Una roca empujada a un hoyo lo rellena y desaparece.</span><span class="tag">se consume</span></div>
+            <div class="row reveal" style="--d:.41s"><span class="n">03</span><span class="name">Llaves y puertas</span><span class="desc">Cada llave abre una sola puerta.</span><span class="tag">un solo uso</span></div>
+            <div class="row reveal" style="--d:.49s"><span class="n">04</span><span class="name">Botones y rejas</span><span class="desc">La reja se abre solo mientras algo pisa su botón.</span><span class="tag">condicional</span></div>
+        </div>
+        <p class="serif it reveal" style="font-size:36px;margin-top:34px;--d:.6s">Sokoban, de la misma familia, es PSPACE-completo (Culberson, 1998).</p>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>03</span></div>
+    <aside class="notes">En términos del libro de Russell y Norvig, es un problema de búsqueda: estados, cuatro acciones y una prueba de meta. Lo difícil son los recursos irreversibles: trampas que se cierran, rocas que se consumen, llaves de un solo uso y botones que abren una reja solo mientras algo los presiona. Los rompecabezas de este tipo, como Sokoban, son PSPACE-completos. Nuestra pregunta es qué agente funciona mejor y qué aporta realmente un LLM cuando lo combinamos con búsqueda clásica.</aside>
+</section>
+
+<!-- ===========================================
+     04 · AUDITORÍA DEL AGENTE ORIGINAL (clara) — guion 1:00–1:35
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Lo que el agente original llama A* es una búsqueda voraz</h2>
+            <span class="lab">graph_search.py · línea 59</span>
+        </div>
+        <div class="reveal" style="margin-top:44px;border:1.5px solid var(--ink);background:var(--paper-2);padding:34px 40px;font:400 40px var(--f-mono);--d:.2s">
+            f = goal.heuristic(nextState) <span style="background:var(--ink);color:var(--paper);padding:2px 10px">#+ current.depth()</span> Greedy
+        </div>
+        <p class="lede reveal" style="margin-top:22px;--d:.3s">El costo acumulado está comentado y la heurística no es admisible: no hay garantía de optimalidad.</p>
+        <div style="display:flex;gap:120px;margin-top:56px;align-items:flex-end">
+            <div class="reveal" style="--d:.45s"><div class="big">+22 %</div><p class="stat-text">más largas que la óptima, en promedio<br>(13 niveles con óptimo conocido)</p></div>
+            <div class="reveal" style="--d:.6s"><div class="mid">+63 %</div><p class="stat-text">en el peor nivel (el 16)</p></div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>04</span></div>
+    <aside class="notes">Partimos de un agente público que juega en el navegador: captura la pantalla, reconoce las piezas y ejecuta lo que llama A*. Al auditarlo encontramos que el costo acumulado está comentado y que la heurística no es admisible, así que en realidad es una búsqueda voraz. Sus soluciones son en promedio un 22 % más largas que las óptimas, y hasta un 63 % en un nivel.</aside>
+</section>
+
+<!-- ===========================================
+     05 · SEPARADOR: MÉTODO (oscura)
+     =========================================== -->
+<section class="slide dark">
+    <div class="dk-kick reveal fade" style="position:absolute;left:140px;top:300px">02 / Método</div>
+    <h2 class="dk-h1 reveal" style="position:absolute;left:140px;top:360px;width:1100px;font-size:150px;--d:.1s">Del entorno<br>al <span>LLM</span></h2>
+    <p class="dk-sub reveal" style="position:absolute;left:140px;top:720px;width:900px;--d:.25s">Un simulador propio y cinco agentes que se comparan en los mismos 18 niveles.</p>
+    <div class="board" data-board style="position:absolute;right:150px;top:110px;--s:76px;opacity:.55" aria-hidden="true"></div>
+    <aside class="notes">(Transición a la metodología.)</aside>
+</section>
+
+<!-- ===========================================
+     06 · METODOLOGÍA (clara) — guion 1:35–2:25
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Cinco piezas, de lo clásico al LLM</h2>
+            <span class="lab">Metodología</span>
+        </div>
+        <div class="ledger" style="margin-top:8px">
+            <div class="row reveal" style="--d:.15s;padding:22px 0"><span class="n">01</span><span class="name">Entorno</span><span class="desc">Simulador propio; cada plan se valida en el modelo del agente original.</span><span class="tag">validado</span></div>
+            <div class="row reveal" style="--d:.23s;padding:22px 0"><span class="n">02</span><span class="name">Búsqueda</span><span class="desc">BFS, A*, A* ponderado y voraz; 60 s y 2 M nodos por nivel.</span><span class="tag">h admisible</span></div>
+            <div class="row reveal" style="--d:.31s;padding:22px 0"><span class="n">03</span><span class="name">Jerárquico</span><span class="desc">Elige submetas (diamante, llave, hoyo, botón) y resuelve cada una con A*.</span><span class="tag">submetas</span></div>
+            <div class="row reveal" style="--d:.39s;padding:22px 0"><span class="n">04</span><span class="name">Creencias</span><span class="desc">Estado de creencia sobre qué botón abre qué reja.</span><span class="tag">obs. parcial</span></div>
+            <div class="row reveal" style="--d:.47s;padding:22px 0"><span class="n">05</span><span class="name">Agentes LLM</span><span class="desc">Claude Sonnet 5.5 elige submetas que A* ejecuta, o mueve al jugador directamente.</span><span class="tag">2 variantes</span></div>
+        </div>
+        <div class="reveal" style="margin-top:34px;display:flex;gap:40px;align-items:baseline;--d:.6s">
+            <span style="font:400 36px var(--f-mono)">h(s) = máx<sub style="font-size:22px">d</sub> [ D(p, d) + D(d, meta) ]</span>
+            <span style="font:400 26px var(--f-sans);opacity:.85">D: distancias con solo las paredes como obstáculo (problema relajado).</span>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>06</span></div>
+    <aside class="notes">Primero construimos un entorno propio, sin interfaz, y lo validamos reproduciendo cada plan en el modelo del agente original. Sobre él comparamos BFS, A* con una heurística admisible sacada de un problema relajado, A* ponderado y búsqueda voraz, todos con 60 segundos y dos millones de nodos. Después diseñamos un agente jerárquico: elige submetas, como recoger un diamante o poner una roca en un botón, y resuelve cada una con A*. Para la parte que el agente no ve, qué botón abre qué reja, usamos un estado de creencia. Finalmente probamos dos agentes con Claude Sonnet 5.5: uno elige submetas que A* ejecuta y el otro mueve al jugador directamente.</aside>
+</section>
+
+<!-- ===========================================
+     07 · SEPARADOR: RESULTADOS (oscura)
+     =========================================== -->
+<section class="slide dark">
+    <div class="dk-kick reveal fade" style="position:absolute;left:140px;top:300px">03 / Resultados</div>
+    <h2 class="dk-h1 reveal" style="position:absolute;left:140px;top:360px;width:1100px;font-size:150px;--d:.1s">Calidad,<br>escala y <span>costo</span></h2>
+    <p class="dk-sub reveal" style="position:absolute;left:140px;top:720px;width:900px;--d:.25s">18 niveles · 60 s por corrida · 108 episodios con Claude.</p>
+    <div class="board" data-board style="position:absolute;right:150px;top:110px;--s:76px;opacity:.55" aria-hidden="true"></div>
+    <aside class="notes">(Transición a los resultados.)</aside>
+</section>
+
+<!-- ===========================================
+     08 · BÚSQUEDA (clara) — guion 2:25–2:55
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>La búsqueda óptima no escala; el jerárquico sí</h2>
+            <span class="lab">Éxito por nivel</span>
+        </div>
+        <div style="display:flex;gap:56px;margin-top:40px;align-items:flex-start">
+            <div class="reveal" style="width:1220px;--d:.15s">
+                <div class="figbox"><img src="../assets/fig1_exito_por_nivel.png" alt="Matriz de éxito por nivel: qué agente resuelve cada uno de los 18 niveles"></div>
+                <div class="figcap">Fig. 2 del artículo · celdas vacías = sin solución en 60 s o 2 M nodos</div>
+            </div>
+            <div style="flex:1">
+                <div class="reveal" style="--d:.3s"><div class="mid">13/18</div><p class="stat-text">A* (BFS: 11/18). Se queda sin presupuesto en los niveles con muchas rocas.</p></div>
+                <div class="reveal" style="margin-top:56px;--d:.45s"><div class="mid">17/18</div><p class="stat-text">Jerárquico: ~1 s por nivel, soluciones un 12 % más largas que la óptima.</p></div>
+            </div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>08</span></div>
+    <aside class="notes">La búsqueda óptima no escala: BFS y A* se quedan sin presupuesto en los niveles con muchas rocas, porque las configuraciones crecen combinatoriamente. El agente jerárquico resuelve 17 de 18 niveles en alrededor de un segundo cada uno, con soluciones un 12 % más largas que las óptimas. (Resaltar las columnas 6, 10, 11, 17 y 20.)</aside>
+</section>
+
+<!-- ===========================================
+     09 · CARRERA EN EL NIVEL 14 (oscura, video)
+     =========================================== -->
+<section class="slide dark">
+    <div class="dk-kick reveal fade" style="position:absolute;left:240px;top:80px">Nivel 14 · <b>85 · 87 · 93 · 93</b> movimientos</div>
+    <video class="vid reveal fade" data-autoplay muted loop playsinline preload="auto" poster="../assets/carrera_still.png"
+           style="position:absolute;left:240px;top:150px;width:1440px;height:810px;--d:.1s"
+           aria-label="Los cuatro agentes resuelven el nivel 14 en paralelo, movimiento a movimiento">
+        <source src="../assets/carrera.mp4" type="video/mp4">
+    </video>
+    <div class="dk-page">09</div>
+    <aside class="notes">Mismo nivel, cuatro agentes: A* llega en 85 movimientos (el óptimo), el LLM planificador en 87, el jerárquico y el LLM directo en 93. (Clip de apoyo; puede ir en silencio al final del bloque de búsqueda.)</aside>
+</section>
+
+<!-- ===========================================
+     10 · ABLACIÓN (clara, barras de celdas) — guion 2:55–3:15
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Sin vuelta atrás, el jerárquico cae de 17 a 7 niveles</h2>
+            <span class="lab">Ablación · de 18 niveles</span>
+        </div>
+        <div style="display:flex;gap:80px;margin-top:40px;align-items:flex-end">
+            <div id="pixelBars" style="display:flex;gap:48px;align-items:flex-end"></div>
+            <div class="reveal" style="flex:1;padding-bottom:110px;--d:.5s">
+                <p class="serif" style="font-size:52px;line-height:1.08">Sin proteger los botones, una submeta deshace lo que logró otra.</p>
+                <p class="stat-text">16 de 18 niveles y un 38 % más de retrocesos (1051 frente a 761).</p>
+            </div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>10</span></div>
+    <aside class="notes">Las ablaciones muestran que la descomposición tiene trampas clásicas. Sin vuelta atrás, el agente pasa de 17 a 7 niveles. Y sin proteger los botones, el plan de una submeta deshace lo que logró otra.</aside>
+</section>
+
+<!-- ===========================================
+     11 · EXPLORACIÓN (clara) — guion 3:15–3:30
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Razonar antes de explorar paga</h2>
+            <span class="lab">Botón → reja desconocido</span>
+        </div>
+        <div style="display:flex;gap:64px;margin-top:40px;align-items:flex-start">
+            <div class="reveal" style="width:900px;--d:.15s">
+                <div class="figbox"><img src="../assets/fig4_exploracion.png" alt="Movimientos extra sobre el oráculo de tres estrategias de exploración en los niveles 8, 9, 14, 17, 18 y 19"></div>
+                <div class="figcap">Fig. 3 del artículo · movimientos extra sobre un agente que conoce el mapeo</div>
+            </div>
+            <div style="flex:1">
+                <div class="reveal" style="--d:.3s"><div class="mid">+0</div><p class="stat-text">movimientos extra en los niveles 8 y 9 al descartar primero las hipótesis sin solución (sondear a ciegas: +2 y +21).</p></div>
+                <p class="serif it reveal" style="font-size:40px;line-height:1.15;margin-top:56px;--d:.45s">Pero ninguna estrategia gana siempre: en el nivel 19 la optimista gasta +25,5.</p>
+            </div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>11</span></div>
+    <aside class="notes">Cuando el agente no conoce los botones, razonar antes de actuar paga: descartar las hipótesis sin solución elimina toda la exploración en dos niveles. Pero ninguna estrategia gana en todos.</aside>
+</section>
+
+<!-- ===========================================
+     12 · AGENTES LLM (clara) — guion 3:30–3:45
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Los agentes LLM resolvieron 108 de 108 episodios</h2>
+            <span class="lab">Claude Sonnet 5.5 · 3 repeticiones</span>
+        </div>
+        <div style="display:flex;gap:90px;margin-top:56px">
+            <div class="reveal" style="width:560px;--d:.15s">
+                <div class="mid" style="font-size:150px">108/108</div>
+                <p class="stat-text">18 niveles × 3 repeticiones × 2 agentes, incluido el nivel donde falla el jerárquico. US$15 en total.</p>
+                <p class="serif it" style="font-size:38px;line-height:1.15;margin-top:40px">En los niveles 6, 17 y 20 un LLM encontró la solución más corta conocida.</p>
+            </div>
+            <div style="flex:1">
+                <div class="kick reveal" style="--d:.25s">% sobre el óptimo · 13 niveles con óptimo conocido</div>
+                <div id="gapBars" style="margin-top:28px"></div>
+            </div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>12</span></div>
+    <aside class="notes">Los dos agentes LLM resolvieron los 108 episodios, incluido el nivel donde falla el jerárquico, con soluciones de calidad comparable y, en tres niveles, las más cortas que encontró cualquier agente.</aside>
+</section>
+
+<!-- ===========================================
+     13 · TRAZA DEL LLM (oscura, video) — guion 3:45–4:05
+     =========================================== -->
+<section class="slide dark">
+    <div class="dk-kick reveal fade" style="position:absolute;left:120px;top:96px">Nivel 14 · traza real del LLM planificador</div>
+    <h2 class="dk-h2 reveal" style="position:absolute;left:120px;top:146px;width:1680px;--d:.1s">El LLM diagnostica su error y retrocede <span>justo hasta esa decisión</span></h2>
+    <video class="vid reveal fade" data-autoplay muted loop playsinline preload="auto" poster="../assets/planificador_still.png"
+           style="position:absolute;left:120px;top:356px;width:1060px;height:596px;--d:.2s"
+           aria-label="El LLM planificador deshace submetas tras darse cuenta de que necesitaba la roca que tiró al hoyo">
+        <source src="../assets/planificador.mp4" type="video/mp4">
+    </video>
+    <div style="position:absolute;left:1250px;top:356px;width:560px">
+        <p class="reveal" style="font:italic 400 44px/1.18 var(--f-serif);color:var(--chalk);--d:.35s">«Sin roca para el botón (7,8): hay que rehacer desde antes de rellenar el hoyo.»</p>
+        <div class="reveal" style="margin-top:44px;display:flex;gap:44px;--d:.5s">
+            <div><div style="font:800 96px/1 var(--f-dark);color:var(--blue)">9</div><div class="dk-mono" style="font-size:22px;margin-top:8px">submetas deshechas<br>por el LLM</div></div>
+            <div><div style="font:800 96px/1 var(--f-dark);color:var(--orange)">268</div><div class="dk-mono" style="font-size:22px;margin-top:8px">retrocesos a ciegas<br>del jerárquico</div></div>
+        </div>
+    </div>
+    <div class="dk-page">13</div>
+    <aside class="notes">Lo más interesante está en las trazas: en el nivel 14 el LLM gasta una roca que luego necesita, lo diagnostica, "sin roca para el botón, hay que rehacer desde antes de rellenar el hoyo", y retrocede justo hasta esa decisión. El agente jerárquico necesitó 268 retrocesos a ciegas.</aside>
+</section>
+
+<!-- ===========================================
+     14 · PENSAMIENTO CRÍTICO (clara) — guion 4:05–4:40
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Esto no demuestra que un LLM planifique solo</h2>
+            <span class="lab">Limitaciones</span>
+        </div>
+        <div class="ledger">
+            <div class="row reveal" style="--d:.15s"><span class="n">01</span><span class="name">Verificadores</span><span class="desc">El simulador y A* rechazan movimientos inválidos y avisan de los callejones sin salida.</span><span class="tag">LLM-Modulo</span></div>
+            <div class="row reveal" style="--d:.23s"><span class="n">02</span><span class="name">Muestra</span><span class="desc">Tres repeticiones con un único modelo.</span><span class="tag">n pequeño</span></div>
+            <div class="row reveal" style="--d:.31s"><span class="n">03</span><span class="name">Contaminación</span><span class="desc">Los niveles vienen de un juego comercial que el modelo pudo haber visto.</span><span class="tag">sesgo posible</span></div>
+            <div class="row reveal" style="--d:.39s"><span class="n">04</span><span class="name">Costo</span><span class="desc">≈ US$0,14 y ≈ 1 min por episodio, frente a ≈ 1 s y costo cero del jerárquico.</span><span class="tag">100× más lento</span></div>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>14</span></div>
+    <aside class="notes">Esto no contradice la evidencia de que los LLM planifican mal por sí solos. En nuestro diseño, el simulador y A* hacen de verificadores: rechazan los movimientos inválidos y avisan de los callejones sin salida. Además, son solo tres repeticiones con un único modelo, los niveles vienen de un juego comercial que el modelo pudo haber visto, y cada episodio cuesta unos catorce centavos de dólar y un minuto, frente a un segundo y costo cero del agente jerárquico.</aside>
+</section>
+
+<!-- ===========================================
+     15 · CIERRE (oscura) — guion 4:40–4:55
+     =========================================== -->
+<section class="slide dark">
+    <div class="dk-kick reveal fade" style="position:absolute;left:140px;top:130px">Conclusiones</div>
+    <div style="position:absolute;left:140px;top:200px;width:1020px">
+        <div class="reveal" style="display:flex;gap:36px;--d:.1s"><span style="font:600 30px var(--f-mono);color:var(--blue);padding-top:10px">01</span><p style="font:800 52px/1.08 var(--f-dark)">La búsqueda óptima marca la calidad, pero no escala.</p></div>
+        <div class="reveal" style="display:flex;gap:36px;margin-top:48px;--d:.25s"><span style="font:600 30px var(--f-mono);color:var(--blue);padding-top:10px">02</span><p style="font:800 52px/1.08 var(--f-dark)">Descomponer escala si se cuidan las interacciones entre submetas.</p></div>
+        <div class="reveal" style="display:flex;gap:36px;margin-top:48px;--d:.4s"><span style="font:600 30px var(--f-mono);color:var(--blue);padding-top:10px">03</span><p style="font:800 52px/1.08 var(--f-dark)">El LLM rinde más como planificador <span style="color:var(--blue)">verificado</span> que como sustituto de la búsqueda.</p></div>
+    </div>
+    <div class="reveal fade" style="position:absolute;left:140px;bottom:110px;font:800 72px var(--f-dark);color:var(--orange);--d:.7s">Gracias.</div>
+    <div class="board" data-board style="position:absolute;right:130px;top:170px;--s:62px" aria-hidden="true"></div>
+    <aside class="notes">En resumen: la búsqueda óptima marca la calidad, pero no escala; descomponer escala si se cuidan las interacciones entre submetas, y el LLM rinde más como planificador verificado que como sustituto de la búsqueda. Gracias.</aside>
+</section>
+
+<!-- ===========================================
+     16 · REFERENCIAS (clara)
+     =========================================== -->
+<section class="slide light">
+    <div class="hair t"></div><div class="hair b"></div>
+    <div class="frame">
+        <div class="topbar reveal" style="--d:.05s">
+            <h2>Referencias</h2>
+            <span class="lab">Selección</span>
+        </div>
+        <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;column-gap:70px;margin-top:20px;font:400 25px/1.35 var(--f-sans);--d:.15s">
+            <p class="refrow">Russell, S. y Norvig, P. (2021). <i>Artificial Intelligence: A Modern Approach</i>, 4.ª ed. global. Pearson.</p>
+            <p class="refrow">Hart, P., Nilsson, N. y Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. <i>IEEE Trans. SSC</i>.</p>
+            <p class="refrow">Pohl, I. (1970). Heuristic search viewed as path finding in a graph. <i>Artificial Intelligence</i>.</p>
+            <p class="refrow">Sacerdoti, E. (1974). Planning in a hierarchy of abstraction spaces. <i>Artificial Intelligence</i>.</p>
+            <p class="refrow">Culberson, J. (1998). Sokoban is PSPACE-complete. <i>FUN'98</i>.</p>
+            <p class="refrow">Junghanns, A. y Schaeffer, J. (2001). Sokoban: enhancing general single-agent search methods using domain knowledge. <i>Artificial Intelligence</i>.</p>
+            <p class="refrow">Bonet, B. y Geffner, H. (2001). Planning as heuristic search. <i>Artificial Intelligence</i>.</p>
+            <p class="refrow">Valmeekam, K. et al. (2023). On the planning abilities of large language models: a critical investigation. <i>NeurIPS</i>.</p>
+            <p class="refrow">Kambhampati, S. et al. (2024). LLMs can’t plan, but can help planning in LLM-Modulo frameworks. <i>ICML</i>.</p>
+            <p class="refrow">Yao, S. et al. (2023). ReAct: synergizing reasoning and acting in language models. <i>ICLR</i>.</p>
+            <p class="refrow">jumedinaca. <i>DiamondRushAgent</i> (repositorio original). GitHub.</p>
+        </div>
+    </div>
+    <div class="chrome"><span class="hint">Diamond Rush · Agentes</span><span>16</span></div>
+    <aside class="notes">Referencias principales del artículo.</aside>
+</section>
+
+</main>
+</div>
+
+<!-- Controles fuera del escenario -->
+<div class="progress" id="progress"></div>
+<div class="deck-controls"><span class="counter" id="counter"></span></div>
+<div class="notes-panel" id="notesPanel"><h4>NOTAS DEL GUION (N para ocultar)</h4><div id="notesText"></div></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Modo edición (E)">Editar texto</button>
+
+<style>
+/* Filas de referencias (estilo libro mayor) */
+.refrow { padding: 16px 0; border-bottom: 1px solid var(--ink-faint); }
+/* Barras de celdas (ablación) */
+.pcol { display: flex; flex-direction: column; align-items: center; width: 150px; }
+.pval { font: 400 64px/1 var(--f-serif); margin-bottom: 14px; }
+.pstack { display: flex; flex-direction: column-reverse; gap: 4px; }
+.pstack i { width: 120px; height: 24px; background: var(--grid); }
+.pstack i.on { background: var(--ink); }
+.pcol.hot .pstack i.on { background: repeating-linear-gradient(135deg, var(--ink) 0 6px, var(--ink-soft) 6px 12px); }
+.plab { font: 600 20px/1.3 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; text-align: center; margin-top: 16px; height: 80px; }
+/* Barras horizontales (% sobre el óptimo) */
+.grow { display: grid; grid-template-columns: 300px 1fr 130px; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--ink-faint); }
+.grow .gl { font: 400 34px/1.1 var(--f-serif); }
+.grow .gbar { height: 40px; background: repeating-linear-gradient(90deg, var(--ink) 0 23px, transparent 23px 26px); width: 0; transition: width 1.1s var(--ease); }
+.grow.llm .gbar { background: repeating-linear-gradient(90deg, var(--ink-soft) 0 23px, transparent 23px 26px); }
+.grow .gv { font: 400 30px var(--f-mono); text-align: right; }
+</style>
+
+<script>
+/* ===========================================
+   DATOS
+   =========================================== */
+// Nivel 14 en ASCII (salida de Level.render del proyecto, recortada)
+const BOARD = ["..*..#**", "#|#G##**", "...#.#|#", "*..*#...", ".#|#.#Ob",
+               "#.Rb#*..", "...#*...", "#D#.##R#", "b..b.|..", "#..R.##k", "###@####"];
+const CELL = { "#": "w", "*": "d", "R": "r", "O": "h", "b": "b", "|": "bar", "D": "door", "k": "k", "G": "g", "@": "p" };
+
+// Ablación (Tabla 2 del artículo): niveles resueltos de 18
+const ABLATION = [["Completo", 17], ["Sin proteger botones", 16], ["Sin elegir roca", 15],
+                  ["Sin detectar callejones", 17], ["Sin vuelta atrás", 7, true]];
+
+// Exceso sobre el óptimo (%), 13 niveles con óptimo conocido
+const GAPS = [["Voraz original", 22.2], ["Jerárquico", 12.3], ["LLM planificador", 10.5, true],
+              ["LLM directo", 9.2, true], ["A* ponderado (w=2)", 0.8]];
+
+/* ===========================================
+   CONSTRUCCIÓN DE ELEMENTOS GENERADOS
+   =========================================== */
+document.querySelectorAll('[data-board]').forEach(el => {
+    el.style.gridTemplateColumns = `repeat(8, var(--s))`;
+    BOARD.forEach((row, r) => [...row].forEach((ch, c) => {
+        const d = document.createElement('div');
+        d.className = 'c ' + (CELL[ch] || 'f');
+        d.style.setProperty('--i', r * 8 + c);
+        if (ch === 'k' || ch === 'G') d.textContent = ch;
+        el.appendChild(d);
+    }));
+});
+document.querySelectorAll('[data-ascii]').forEach(el => { el.textContent = BOARD.join('\n'); });
+
+const pb = document.getElementById('pixelBars');
+ABLATION.forEach(([name, n, hot], k) => {
+    const col = document.createElement('div');
+    col.className = 'pcol reveal' + (hot ? ' hot' : '');
+    col.style.setProperty('--d', (0.15 + k * 0.08) + 's');
+    col.innerHTML = `<div class="pval">${n}</div><div class="pstack">${
+        Array.from({ length: 18 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')
+    }</div><div class="plab">${name}</div>`;
+    pb.appendChild(col);
+});
+
+const gb = document.getElementById('gapBars');
+GAPS.forEach(([name, v, llm], k) => {
+    const row = document.createElement('div');
+    row.className = 'grow reveal' + (llm ? ' llm' : '');
+    row.style.setProperty('--d', (0.3 + k * 0.08) + 's');
+    row.innerHTML = `<span class="gl">${name}</span><div><div class="gbar" data-w="${Math.max(v * 26, 6)}"></div></div><span class="gv">${v.toFixed(1).replace('.', ',')} %</span>`;
+    gb.appendChild(row);
+});
+
+/* ===========================================
+   CONTROLADOR DE LA PRESENTACIÓN
+   Teclado (flechas, espacio, AvPág/RePág, Inicio/Fin), rueda, gestos táctiles,
+   escalado del escenario, videos y notas.
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = document.getElementById('deckStage');
+        this.current = 0;
+        this.notesOn = false;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        const fromHash = parseInt(location.hash.replace('#', ''), 10);
+        this.showSlide(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+            this.stage.style.transform = `translate(${(innerWidth - 1920 * f) / 2}px, ${(innerHeight - 1080 * f) / 2}px) scale(${f})`;
+        };
+        scale(); addEventListener('resize', scale);
+    }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', e => {
+            if (document.body.classList.contains('editing')) return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); this.next(); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+            else if (e.key === 'Home') this.showSlide(0);
+            else if (e.key === 'End') this.showSlide(this.slides.length - 1);
+            else if (e.key === 'n' || e.key === 'N') { this.notesOn = !this.notesOn; this.renderNotes(); }
+        });
+    }
+    setupWheelNav() {
+        let lock = false;
+        addEventListener('wheel', e => {
+            if (lock || Math.abs(e.deltaY) < 30) return;
+            lock = true; setTimeout(() => lock = false, 700);
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        let x0 = null;
+        addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+        addEventListener('touchend', e => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) dx < 0 ? this.next() : this.prev();
+            x0 = null;
+        });
+    }
+    next() { this.showSlide(this.current + 1); }
+    prev() { this.showSlide(this.current - 1); }
+    showSlide(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            const on = k === this.current;
+            s.classList.toggle('active', on);
+            s.classList.toggle('visible', on);
+            // Videos: reproducir solo en la diapositiva visible, desde el inicio
+            s.querySelectorAll('video[data-autoplay]').forEach(v => {
+                if (on) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+            });
+            // Barras horizontales: crecer al entrar
+            s.querySelectorAll('.gbar').forEach(b => { b.style.width = on ? b.dataset.w + 'px' : '0'; });
+        });
+        document.getElementById('progress').style.width = ((this.current + 1) / this.slides.length * 100) + '%';
+        document.getElementById('counter').textContent = `${this.current + 1} / ${this.slides.length}`;
+        history.replaceState(null, '', '#' + (this.current + 1));
+        this.renderNotes();
+    }
+    renderNotes() {
+        const panel = document.getElementById('notesPanel');
+        const n = this.slides[this.current].querySelector('aside.notes');
+        document.getElementById('notesText').textContent = n ? n.textContent : '';
+        panel.classList.toggle('show', this.notesOn);
+    }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   EDICIÓN EN LÍNEA (E o esquina superior izquierda)
+   Guarda en localStorage; Ctrl/Cmd+S descarga el HTML editado.
+   =========================================== */
+const editor = {
+    isActive: false,
+    key: 'diamondrush-deck-edits',
+    targets() { return document.querySelectorAll('.slide h1, .slide h2, .slide p, .slide .name, .slide .desc, .slide .tag, .slide .lab, .slide .kick, .slide .dk-kick'); },
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        document.getElementById('editToggle').textContent = this.isActive ? 'Guardar y salir' : 'Editar texto';
+        this.targets().forEach(el => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+        if (!this.isActive) this.save();
+    },
+    save() {
+        const data = [...this.targets()].map(el => el.innerHTML);
+        localStorage.setItem(this.key, JSON.stringify(data));
+    },
+    load() {
+        try {
+            const data = JSON.parse(localStorage.getItem(this.key) || 'null');
+            if (data) this.targets().forEach((el, i) => { if (data[i] !== undefined) el.innerHTML = data[i]; });
+        } catch (e) { /* sin ediciones guardadas */ }
+    },
+    download() {
+        this.targets().forEach(el => el.removeAttribute('contenteditable'));
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: 'index.html' });
+        a.click();
+    }
+};
+editor.load();
+const editToggle = document.getElementById('editToggle');
+const hotzone = document.getElementById('editHotzone');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', e => {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable')) editor.toggleEditMode();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); editor.download(); }
+});
+</script>
+</body>
+</html>

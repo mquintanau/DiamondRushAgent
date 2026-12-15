@@ -1,0 +1,11 @@
+[
+ {
+  "turn": 1,
+  "tool": "mover",
+  "input": {
+   "secuencia": "RRRRRDDDLLLLLDDRDRRRDR"
+  },
+  "error": false,
+  "result": "NIVEL COMPLETADO en 22 movimientos."
+ }
+]

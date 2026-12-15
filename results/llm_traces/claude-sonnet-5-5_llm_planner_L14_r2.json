@@ -1,0 +1,307 @@
+{
+ "plan": "URURRRDULUULUDLRRDDLLDLLULUUURDLDDRDRRURRUURUUULUUURDLDDRDDDLLURDRUDLDDLLLLLUUURUUULUURLDDDLRRRLULUURRD",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 23,
+    "razon": "Empujar la roca de (12,4) al botón (11,4) cuesta 1 movimiento y abre la reja (11,6), que da acceso a la llave y a la zona derecha."
+   },
+   "error": false,
+   "result": "Submeta 'poner roca sobre boton en (fila 11, col 4) usando la roca de (fila 12, col 4)' cumplida (1 movimientos).\nMovimientos usados: 1\nJugador en (12, 4); llave: no; diamantes restantes: 9; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#*"
+  },
+  {
+   "turn": 2,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 9,
+    "razon": "La llave abre la puerta (10,2) hacia la zona izquierda."
+   },
+   "error": false,
+   "result": "Submeta 'tomar llave en (fila 12, col 8)' cumplida (6 movimientos).\nMovimientos usados: 7\nJugador en (12, 8); llave: si; diamantes restantes: 9; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##**#\n 5  #...#.#|##\n 6  #*..*#..."
+  },
+  {
+   "turn": 3,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 7,
+    "razon": "Diamante cercano y barato en la zona derecha."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 8, col 6)' cumplida (6 movimientos).\nMovimientos usados: 13\nJugador en (8, 6); llave: si; diamantes restantes: 8; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##**#\n 5  #...#.#|##\n 6  #*..*"
+  },
+  {
+   "turn": 4,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 7,
+    "razon": "Diamante a 2 movimientos."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 9, col 5)' cumplida (2 movimientos).\nMovimientos usados: 15\nJugador en (9, 5); llave: si; diamantes restantes: 7; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##**#\n 5  #...#.#|##\n 6  #*..*"
+  },
+  {
+   "turn": 5,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 9,
+    "razon": "Rellenar el hoyo con la roca cercana (8,7) abre el camino a la zona superior derecha."
+   },
+   "error": false,
+   "result": "Submeta 'rellenar hoyo con una roca en (fila 7, col 7) usando la roca de (fila 8, col 7)' cumplida (3 movimientos).\nMovimientos usados: 18\nJugador en (8, 7); llave: si; diamantes restantes: 7; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*.."
+  },
+  {
+   "turn": 6,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 3,
+    "razon": "Ya es factible llegar a los diamantes superiores derechos."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 4, col 7)' cumplida (32 movimientos).\nMovimientos usados: 50\nJugador en (4, 7); llave: no; diamantes restantes: 6; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##@*#\n 5  #...#.#_##\n 6  #*..*#...#\n "
+  },
+  {
+   "turn": 7,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Diamante adyacente."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 3, col 7)' cumplida (1 movimientos).\nMovimientos usados: 51\nJugador en (3, 7); llave: no; diamantes restantes: 5; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#@*#\n 4  ##|#G##.*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7"
+  },
+  {
+   "turn": 8,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Diamante adyacente."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 3, col 8)' cumplida (1 movimientos).\nMovimientos usados: 52\nJugador en (3, 8); llave: no; diamantes restantes: 4; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#.@#\n 4  ##|#G##.*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7"
+  },
+  {
+   "turn": 9,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Último diamante de esta zona."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 4, col 8)' cumplida (1 movimientos).\nMovimientos usados: 53\nJugador en (4, 8); llave: no; diamantes restantes: 3; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##.@#\n 5  #...#.#_##\n 6  #*..*#...#\n 7"
+  },
+  {
+   "turn": 10,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 7,
+    "razon": "Única opción factible; la roca en (11,1) debería abrir otra reja hacia los diamantes restantes."
+   },
+   "error": false,
+   "result": "Submeta 'poner roca sobre boton en (fila 11, col 1) usando la roca de (fila 11, col 4)' cumplida (13 movimientos).\nMovimientos usados: 66\nJugador en (11, 2); llave: no; diamantes restantes: 3; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4"
+  },
+  {
+   "turn": 11,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 2,
+    "razon": "Diamante más cercano."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 6, col 4)' cumplida (7 movimientos).\nMovimientos usados: 73\nJugador en (6, 4); llave: no; diamantes restantes: 2; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##..#\n 5  #...#.#_##\n 6  #*..@#...#\n "
+  },
+  {
+   "turn": 12,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Diamante a 3 movimientos."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 6, col 1)' cumplida (3 movimientos).\nMovimientos usados: 76\nJugador en (6, 1); llave: no; diamantes restantes: 1; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##..#\n 5  #...#.#_##\n 6  #@...#...#\n "
+  },
+  {
+   "turn": 13,
+   "tool": "deshacer",
+   "input": {
+    "razon": "El hoyo (7,7) no era necesario; la roca debe ir al botón (7,8) para abrir (4,2)."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 73\nJugador en (6, 4); llave: no; diamantes restantes: 2; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##..#\n 5  #...#.#_##\n 6  #*..@#...#\n 7  #.#_#.#.b#\n 8  ##..R#...#\n 9  #...#...."
+  },
+  {
+   "turn": 14,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Retroceder hasta antes de rellenar el hoyo."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 66\nJugador en (11, 2); llave: no; diamantes restantes: 3; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##..#\n 5  #...#.#_##\n 6  #*..*#...#\n 7  #.#_#.#.b#\n 8  ##..R#...#\n 9  #...#..."
+  },
+  {
+   "turn": 15,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Retroceder."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 53\nJugador en (4, 8); llave: no; diamantes restantes: 3; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##.@#\n 5  #...#.#_##\n 6  #*..*#...#\n 7  #.#|#.#.b#\n 8  ##..R#...#\n 9  #...#....#"
+  },
+  {
+   "turn": 16,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Retroceder."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 52\nJugador en (3, 8); llave: no; diamantes restantes: 4; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#.@#\n 4  ##|#G##.*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7  #.#|#.#.b#\n 8  ##..R#...#\n 9  #...#....#"
+  },
+  {
+   "turn": 17,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Retroceder."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 51\nJugador en (3, 7); llave: no; diamantes restantes: 5; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#@*#\n 4  ##|#G##.*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7  #.#|#.#.b#\n 8  ##..R#...#\n 9  #...#....#"
+  },
+  {
+   "turn": 18,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Retroceder."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 50\nJugador en (4, 7); llave: no; diamantes restantes: 6; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##@*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7  #.#|#.#.b#\n 8  ##..R#...#\n 9  #...#....#"
+  },
+  {
+   "turn": 19,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Retroceder antes de rellenar el hoyo."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 18\nJugador en (8, 7); llave: si; diamantes restantes: 7; rocas: 2; hoyos: 0; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##**#\n 5  #...#.#|##\n 6  #*..*#...#\n 7  #.#|#.#.b#\n 8  ##.Rb#.@.#\n 9  #."
+  },
+  {
+   "turn": 20,
+   "tool": "deshacer",
+   "input": {
+    "razon": "Deshacer el relleno del hoyo."
+   },
+   "error": false,
+   "result": "Se deshizo la ultima submeta.\nMovimientos usados: 15\nJugador en (9, 5); llave: si; diamantes restantes: 7; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (5, 7), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##**#\n 5  #...#.#|##\n 6  #*..*#...#\n 7  #.#|#.#Ob#\n 8  ##.Rb#.R.#\n 9  #."
+  },
+  {
+   "turn": 21,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 15,
+    "razon": "Abre la reja (5,7) hacia los diamantes superiores sin gastar la roca (8,7), que reservo para el botón (7,8)."
+   },
+   "error": false,
+   "result": "Submeta 'poner roca sobre boton en (fila 8, col 4) usando la roca de (fila 8, col 3)' cumplida (15 movimientos).\nMovimientos usados: 30\nJugador en (8, 3); llave: no; diamantes restantes: 7; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##"
+  },
+  {
+   "turn": 22,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 3,
+    "razon": "Ir a los diamantes superiores derechos por (7,8) sin gastar roca."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 4, col 7)' cumplida (20 movimientos).\nMovimientos usados: 50\nJugador en (4, 7); llave: no; diamantes restantes: 6; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#**#\n 4  ##|#G##@*#\n 5  #...#.#_##\n 6  #*..*#...#\n "
+  },
+  {
+   "turn": 23,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Diamante adyacente."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 3, col 7)' cumplida (1 movimientos).\nMovimientos usados: 51\nJugador en (3, 7); llave: no; diamantes restantes: 5; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#@*#\n 4  ##|#G##.*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7"
+  },
+  {
+   "turn": 24,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Diamante adyacente."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 3, col 8)' cumplida (1 movimientos).\nMovimientos usados: 52\nJugador en (3, 8); llave: no; diamantes restantes: 4; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#.@#\n 4  ##|#G##.*#\n 5  #...#.#_##\n 6  #*..*#...#\n 7"
+  },
+  {
+   "turn": 25,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 1,
+    "razon": "Último diamante superior."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 4, col 8)' cumplida (1 movimientos).\nMovimientos usados: 53\nJugador en (4, 8); llave: no; diamantes restantes: 3; rocas: 3; hoyos: 1; rejas cerradas: [(4, 2), (7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##|#G##.@#\n 5  #...#.#_##\n 6  #*..*#...#\n 7"
+  },
+  {
+   "turn": 26,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 7,
+    "razon": "Roca en (7,8) abre la reja (4,2) hacia el diamante (3,3)."
+   },
+   "error": false,
+   "result": "Submeta 'poner roca sobre boton en (fila 7, col 8) usando la roca de (fila 8, col 7)' cumplida (14 movimientos).\nMovimientos usados: 67\nJugador en (8, 8); llave: no; diamantes restantes: 3; rocas: 3; hoyos: 1; rejas cerradas: [(7, 3)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##_#G##..#"
+  },
+  {
+   "turn": 27,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 7,
+    "razon": "Abre la reja (7,3) para acceder a la zona izquierda."
+   },
+   "error": false,
+   "result": "Submeta 'poner roca sobre boton en (fila 11, col 1) usando la roca de (fila 11, col 4)' cumplida (9 movimientos).\nMovimientos usados: 76\nJugador en (11, 2); llave: no; diamantes restantes: 3; rocas: 3; hoyos: 1; rejas cerradas: [(11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..*..#..#\n 4  ##_#G##"
+  },
+  {
+   "turn": 28,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 0,
+    "razon": "Diamante (3,3) ahora accesible."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 3, col 3)' cumplida (11 movimientos).\nMovimientos usados: 87\nJugador en (3, 3); llave: no; diamantes restantes: 2; rocas: 3; hoyos: 1; rejas cerradas: [(11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #..@..#..#\n 4  ##_#G##..#\n 5  #...#.#_##\n 6  #*..*#...#\n 7  #.#_"
+  },
+  {
+   "turn": 29,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 0,
+    "razon": "Siguiente diamante."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 6, col 1)' cumplida (5 movimientos).\nMovimientos usados: 92\nJugador en (6, 1); llave: no; diamantes restantes: 1; rocas: 3; hoyos: 1; rejas cerradas: [(11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #.....#..#\n 4  ##_#G##..#\n 5  #...#.#_##\n 6  #@..*#...#\n 7  #.#_#"
+  },
+  {
+   "turn": 30,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 0,
+    "razon": "Último diamante."
+   },
+   "error": false,
+   "result": "Submeta 'recoger diamante en (fila 6, col 4)' cumplida (3 movimientos).\nMovimientos usados: 95\nJugador en (6, 4); llave: no; diamantes restantes: 0; rocas: 3; hoyos: 1; rejas cerradas: [(11, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #.....#..#\n 4  ##_#G##..#\n 5  #...#.#_##\n 6  #...@#...#\n 7  #.#_#"
+  },
+  {
+   "turn": 31,
+   "tool": "ejecutar_submeta",
+   "input": {
+    "id": 6,
+    "razon": "Todos los diamantes recogidos; ir a la meta."
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 103 movimientos."
+  }
+ ]
+}

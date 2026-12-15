@@ -1,0 +1,59 @@
+{
+ "plan": "RRDDDUUULLDDDDRRURDDDLDRUURRRRUUUUUDLLLLRRRRDDDDLLLLUURLLDLLUUUURRDDDUUULLDDDDRRURDDDLDRRLUUUULUURRRDDDUUURRDDDDLLLRUULLDDDLDRRRRR",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RRDDDUUULLDDDDRRUR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 18 de 18 movimientos.\nMovimientos usados: 18\nJugador en (9, 4); llave: no; diamantes restantes: 4; rocas: 3; hoyos: 3; rejas cerradas: []\nMapa:\n    0123456789\n 5  ##########\n 6  #...#..#*#\n 7  #.#....R.#\n 8  #.#.##R#.#\n 9  #.#.@*.#.#\n10  #...R#.#.#\n11  #.##...*.#\n12  #.#*.#####\n13  #.."
+  },
+  {
+   "turn": 2,
+   "tool": "mover",
+   "input": {
+    "secuencia": "DDDLDR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 6 de 6 movimientos.\nMovimientos usados: 24\nJugador en (13, 4); llave: no; diamantes restantes: 3; rocas: 2; hoyos: 2; rejas cerradas: []\nMapa:\n    0123456789\n 5  ##########\n 6  #...#..#*#\n 7  #.#....R.#\n 8  #.#.##R#.#\n 9  #.#..*.#.#\n10  #....#.#.#\n11  #.##...*.#\n12  #.#..#####\n13  #..."
+  },
+  {
+   "turn": 3,
+   "tool": "mover",
+   "input": {
+    "secuencia": "UURRRRUUUUUDLLLL"
+   },
+   "error": false,
+   "result": "Se ejecutaron 16 de 16 movimientos.\nMovimientos usados: 40\nJugador en (7, 4); llave: no; diamantes restantes: 1; rocas: 2; hoyos: 2; rejas cerradas: []\nMapa:\n    0123456789\n 5  ##########\n 6  #...#..#.#\n 7  #.#R@....#\n 8  #.#.##R#.#\n 9  #.#..*.#.#\n10  #....#.#.#\n11  #.##.....#\n12  #.#..#####\n13  #.."
+  },
+  {
+   "turn": 4,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RRRRDDDDLLLLUURLLDLLUUUURRDDDUUULLDDDDRRURDDDLDRR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 49 de 49 movimientos.\nMovimientos usados: 89\nJugador en (13, 5); llave: no; diamantes restantes: 0; rocas: 1; hoyos: 1; rejas cerradas: []\nMapa:\n    0123456789\n 5  ##########\n 6  #...#..#.#\n 7  #.#......#\n 8  #.#.##R#.#\n 9  #.#....#.#\n10  #....#.#.#\n11  #.##.....#\n12  #.#..#####\n13  #."
+  },
+  {
+   "turn": 5,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LUUUULUURRRDDDUUURRDDDDLLLLRUULLDDDLDRRRRR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 26 de 42 movimientos. El movimiento 27 ('L') era invalido; la secuencia se detuvo ahi.\nMovimientos usados: 115\nJugador en (11, 5); llave: no; diamantes restantes: 0; rocas: 1; hoyos: 1; rejas cerradas: []\nMapa:\n    0123456789\n 5  ##########\n 6  #...#..#.#\n 7  #.#......#\n 8  #.#.##.#.#\n"
+  },
+  {
+   "turn": 6,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RUULLDDDLDRRRRR"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 130 movimientos."
+  }
+ ]
+}

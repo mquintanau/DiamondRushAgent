@@ -1,0 +1,447 @@
+% =============================================================
+%  ¿Buscar, descomponer o preguntarle a un LLM?
+%  Versión Beamer (tema claro: papel crema + tinta cobalto)
+%  Versión 1 (archivada). Compilar desde presentacion/archivo: latexmk -lualatex slides_v1.tex
+%  Notas del guion: descomentar la línea "show notes" de abajo
+%  (se ven en un segundo monitor con pdfpc o similares).
+% =============================================================
+\documentclass[aspectratio=169,10pt,xcolor=table,t]{beamer}
+% \setbeameroption{show notes on second screen=right}
+
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{patterns.meta,calc}
+\usepackage{tabularx,array}
+\graphicspath{{../../results/figures/}{../assets/}}
+
+% ---------- Colores (dos tintas: papel y cobalto) ----------
+\definecolor{paper}{HTML}{F0EBDE}
+\definecolor{paper2}{HTML}{E6E0CE}
+\definecolor{figbg}{HTML}{FBFAF6}
+\definecolor{ink}{HTML}{1F2BE0}
+\definecolor{inksoft}{HTML}{5560E5}
+\colorlet{gridc}{ink!10!paper}
+\colorlet{inkfaint}{ink!20!paper}
+\colorlet{wallc}{ink!20!paper}
+\colorlet{floorc}{ink!28!paper}
+
+% ---------- Tipografía (fuentes incluidas en TeX Live) ----------
+\setsansfont{FiraSans}[Extension=.otf, UprightFont=*-Book, BoldFont=*-SemiBold,
+  ItalicFont=*-BookItalic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{FiraMono}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Medium]
+\newfontfamily\disp{LibertinusSerifDisplay-Regular.otf}
+\newfontfamily\serif{LibertinusSerif}[Extension=.otf, UprightFont=*-Regular,
+  ItalicFont=*-Italic, BoldFont=*-Semibold]
+\newfontfamily\mono{FiraMono}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Medium]
+\newfontfamily\labfont{FiraMono-Regular.otf}[LetterSpace=6]
+\newfontfamily\kickfont{FiraSans-SemiBold.otf}[LetterSpace=14]
+
+\newcommand{\fs}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\lab}[1]{{\labfont\fs{5.6}{7}\MakeUppercase{#1}}}
+\newcommand{\ltag}[1]{\textcolor{ink!75!paper}{\lab{#1}}}
+\newcommand{\kick}[1]{{\kickfont\fs{6}{8}\color{ink}\MakeUppercase{#1}}}
+\newcommand{\lede}[1]{{\fs{8.6}{12.4}\color{ink}#1\par}}
+\newcommand{\bigstat}[1]{{\disp\fs{46}{44}\color{ink}#1}}
+\newcommand{\midstat}[1]{{\disp\fs{28}{28}\color{ink}#1}}
+\newcommand{\stattext}[1]{{\fs{7.4}{10.4}\color{ink}#1\par}}
+\newcommand{\figbox}[1]{{\setlength\fboxrule{0.5pt}\setlength\fboxsep{2.4mm}\fcolorbox{ink}{figbg}{#1}}}
+\newcommand{\figcap}[1]{{\mono\fs{5}{6.6}\color{ink!80!paper}#1\par}}
+\input{../latex/tablero}
+\newcommand{\rf}[1]{\parbox[t]{\linewidth}{\vspace{1.3mm}#1\vspace{1.3mm}}}
+
+% ---------- Plantilla Beamer ----------
+\setbeamersize{text margin left=6.7mm, text margin right=6.7mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ink}
+\setbeamerfont{normal text}{family=\sffamily}
+
+% Papel milimetrado + filetes superior e inferior
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \fill[paper] (0,0) rectangle (160,90);
+    \draw[gridc,line width=0.25pt] (0,0) grid[step=3.6667] (160,90);
+    \draw[ink,line width=0.55pt] (6.7,87.4) -- (153.3,87.4);
+    \draw[ink,line width=0.55pt] (6.7,2.1) -- (153.3,2.1);
+  \end{tikzpicture}}
+
+% Pie: firma a la izquierda, número de página a la derecha
+\makeatletter
+\setbeamertemplate{footline}{%
+  \hspace*{6.7mm}{\mono\fs{5}{6}\color{ink!45!paper}Diamond Rush · Agentes}%
+  \hfill{\mono\fs{5}{6}\color{ink}\ifnum\c@framenumber<10 0\fi\insertframenumber}%
+  \hspace*{6.7mm}\par\vspace*{4.1mm}}
+
+% Título: titular serif a la izquierda, etiqueta mono a la derecha, filete debajo
+\setbeamertemplate{frametitle}{%
+  \vspace*{3.2mm}%
+  \begin{minipage}[b]{0.79\linewidth}\raggedright
+    {\disp\fs{18}{19.5}\color{ink}\insertframetitle}%
+  \end{minipage}\hfill
+  {\color{ink}\lab{\insertframesubtitle}}\par\vspace{1.6mm}%
+  {\color{ink}\hrule height 0.55pt}\vspace*{2mm}}
+\makeatother
+
+% Filas tipo libro mayor
+\newcolumntype{N}{>{\mono\fs{6}{8}}p{6mm}}
+\newcolumntype{M}[1]{>{\serif\fs{11.5}{12.5}\raggedright}p{#1}}
+\newcolumntype{D}{>{\fs{7.4}{10}\raggedright\arraybackslash}X}
+\newcolumntype{T}{>{\raggedleft\arraybackslash}p{24mm}}
+\newenvironment{ledger}[1][34mm]%
+  {\arrayrulecolor{inkfaint}\renewcommand\arraystretch{2.0}%
+   \tabularx{\linewidth}{@{}N M{#1} D T@{}}}%
+  {\endtabularx}
+
+\begin{document}
+
+% =============================================================
+% 01 · PORTADA
+% =============================================================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={($(current page.north east)+(-58mm,-10mm)$)},x=5.1mm,y=5.1mm,yshift=-56.1mm]
+      \tablero
+    \end{scope}
+  \end{tikzpicture}\par
+  \vspace*{8mm}
+  \begin{minipage}{0.6\linewidth}
+    \kick{Diamond Rush · Nivel 14 · 9 diamantes}\par\vspace{5mm}
+    {\raggedright\disp\fs{29}{30}\color{ink}¿Buscar
+    , descomponer o preguntarle a un LLM?\par}
+    \vspace{6mm}
+    {\raggedright\fs{9}{12.8}Agentes para un rompecabezas con recursos irreversibles: búsqueda clásica, un agente jerárquico y Claude Sonnet 5.5.\par}
+    \vspace{5mm}
+    {\mono\fs{6.4}{9}\textbf{Manuel Quintana, Juan Pablo Barreto, Juan Esteban Ospina}\\Introducción a la Inteligencia Artificial · 2026-II\par}
+  \end{minipage}
+  \note{Portada. (Sin narración propia: el gancho empieza en la siguiente.)}
+\end{frame}
+
+% =============================================================
+% 02 · GANCHO (guion 0:00–0:25)
+% =============================================================
+\begin{frame}
+  \vspace*{9mm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.6\textwidth}
+      \kick{Nivel 14 · el problema}\par\vspace{4mm}
+      {\disp\fs{24}{25}Nueve diamantes, una salida y rocas que no vuelven.\par}
+      \vspace{5mm}
+      \lede{Cada roca que tiras a un hoyo se pierde para siempre. La que tiraste hace treinta movimientos puede ser justo la que necesitabas para abrir una reja.}
+      \vspace{5mm}
+      {\serif\itshape\fs{12}{14}¿Qué agente lo resuelve mejor: uno que busca, uno que descompone o un modelo de lenguaje?\par}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \lab{Lo que lee el LLM}\par\vspace{1.6mm}
+      \figbox{\begin{minipage}{0.86\linewidth}\centering
+        {\mono\fs{11.5}{13.2}\addfontfeature{LetterSpace=22}\bfseries\asciiboard\par}
+      \end{minipage}}\par\vspace{1.6mm}
+      \figcap{* diamante · R roca · O hoyo · b botón · | reja\\D puerta · k llave · G meta · @ jugador · \# pared}
+    \end{column}
+  \end{columns}
+  \note{Este es un nivel de Diamond Rush. Hay que recoger nueve diamantes y llegar a la salida. Parece fácil, pero cada roca que tiras a un hoyo se pierde para siempre, y la que tiraste hace treinta movimientos puede ser justo la que necesitabas para abrir una reja. ¿Qué tipo de agente resuelve mejor esto: uno que busca, uno que descompone el problema, o un modelo de lenguaje?}
+\end{frame}
+
+% =============================================================
+% 03 · PROBLEMA (guion 0:25–1:00)
+% =============================================================
+\begin{frame}{Un problema de búsqueda con recursos que se gastan}{AIMA · cap. 3}
+  \vspace{1mm}
+  \lede{Estado: jugador, inventario y tablero · cuatro acciones · meta: sin diamantes y en la salida.}
+  \vspace{1mm}
+  \begin{ledger}
+    01 & Trampas          & Se vuelven pared en cuanto sales de ellas.            & \ltag{irreversible} \\ \hline
+    02 & Rocas y hoyos    & Una roca empujada a un hoyo lo rellena y desaparece.  & \ltag{se consume} \\ \hline
+    03 & Llaves y puertas & Cada llave abre una sola puerta.                      & \ltag{un solo uso} \\ \hline
+    04 & Botones y rejas  & La reja se abre solo mientras algo pisa su botón.     & \ltag{condicional} \\ \hline
+  \end{ledger}
+  \vspace{6mm}
+  {\serif\itshape\fs{10}{12}Sokoban, de la misma familia, es PSPACE-completo (Culberson, 1998).\par}
+  \note{En términos del libro de Russell y Norvig, es un problema de búsqueda: estados, cuatro acciones y una prueba de meta. Lo difícil son los recursos irreversibles: trampas que se cierran, rocas que se consumen, llaves de un solo uso y botones que abren una reja solo mientras algo los presiona. Los rompecabezas de este tipo, como Sokoban, son PSPACE-completos. Nuestra pregunta es qué agente funciona mejor y qué aporta realmente un LLM cuando lo combinamos con búsqueda clásica.}
+\end{frame}
+
+% =============================================================
+% 04 · AUDITORÍA (guion 1:00–1:35)
+% =============================================================
+\begin{frame}{Lo que el agente original llama A* es una búsqueda voraz}{graph\_search.py:59}
+  \vspace{3mm}
+  {\setlength\fboxrule{0.5pt}\setlength\fboxsep{3mm}%
+   \fcolorbox{ink}{paper2}{\begin{minipage}{\dimexpr\linewidth-6.6mm}
+     {\mono\fs{10}{12}f = goal.heuristic(nextState) \colorbox{ink}{\color{paper}\#+ current.depth()} Greedy}
+   \end{minipage}}}\par
+  \vspace{2mm}
+  \lede{El costo acumulado está comentado y la heurística no es admisible: no hay garantía de optimalidad.}
+  \vspace{5mm}
+  \begin{columns}[b,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bigstat{+22\,\%}\par\vspace{1mm}
+      \stattext{más largas que la óptima, en promedio\\(13 niveles con óptimo conocido)}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \midstat{+63\,\%}\par\vspace{1mm}
+      \stattext{en el peor nivel (el 16)}
+    \end{column}
+  \end{columns}
+  \note{Partimos de un agente público que juega en el navegador: captura la pantalla, reconoce las piezas y ejecuta lo que llama A*. Al auditarlo encontramos que el costo acumulado está comentado y que la heurística no es admisible, así que en realidad es una búsqueda voraz. Sus soluciones son en promedio un 22 \% más largas que las óptimas, y hasta un 63 \% en un nivel.}
+\end{frame}
+
+% =============================================================
+% 05 · SEPARADOR: MÉTODO
+% =============================================================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={($(current page.north east)+(-58mm,-10mm)$)},x=5.1mm,y=5.1mm,yshift=-56.1mm,opacity=.35]
+      \tablero
+    \end{scope}
+  \end{tikzpicture}\par
+  \vspace*{14mm}
+  \begin{minipage}{0.62\linewidth}
+    \kick{02 / Método}\par\vspace{4mm}
+    {\disp\fs{40}{40}Del entorno\\al LLM\par}\vspace{6mm}
+    {\fs{9.4}{13}Un simulador propio y cinco agentes que se comparan en los mismos 18 niveles.\par}
+  \end{minipage}
+  \note{(Transición a la metodología.)}
+\end{frame}
+
+% =============================================================
+% 06 · METODOLOGÍA (guion 1:35–2:25)
+% =============================================================
+\begin{frame}{Cinco piezas, de lo clásico al LLM}{Metodología}
+  \begin{ledger}[30mm]
+    01 & Entorno     & Simulador propio; cada plan se valida en el modelo del agente original. & \ltag{validado} \\ \hline
+    02 & Búsqueda    & BFS, A*, A* ponderado y voraz; 60\,s y 2\,M nodos por nivel. & \ltag{h admisible} \\ \hline
+    03 & Jerárquico  & Elige submetas (diamante, llave, hoyo, botón) y resuelve cada una con A*. & \ltag{submetas} \\ \hline
+    04 & Creencias   & Estado de creencia sobre qué botón abre qué reja. & \ltag{obs. parcial} \\ \hline
+    05 & Agentes LLM & Claude Sonnet 5.5 elige submetas que A* ejecuta, o mueve al jugador directamente. & \ltag{2 variantes} \\ \hline
+  \end{ledger}
+  \vspace{3.5mm}
+  {\mono\fs{8.5}{11}h(s) = máx\textsubscript{d} [ D(p, d) + D(d, meta) ]}\hspace{5mm}%
+  {\fs{6.8}{9}D: distancias con solo paredes (problema relajado).}
+  \note{Primero construimos un entorno propio, sin interfaz, y lo validamos reproduciendo cada plan en el modelo del agente original. Sobre él comparamos BFS, A* con una heurística admisible sacada de un problema relajado, A* ponderado y búsqueda voraz, todos con 60 segundos y dos millones de nodos. Después diseñamos un agente jerárquico: elige submetas, como recoger un diamante o poner una roca en un botón, y resuelve cada una con A*. Para la parte que el agente no ve, qué botón abre qué reja, usamos un estado de creencia. Finalmente probamos dos agentes con Claude Sonnet 5.5: uno elige submetas que A* ejecuta y el otro mueve al jugador directamente.}
+\end{frame}
+
+% =============================================================
+% 07 · SEPARADOR: RESULTADOS
+% =============================================================
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={($(current page.north east)+(-58mm,-10mm)$)},x=5.1mm,y=5.1mm,yshift=-56.1mm,opacity=.35]
+      \tablero
+    \end{scope}
+  \end{tikzpicture}\par
+  \vspace*{14mm}
+  \begin{minipage}{0.62\linewidth}
+    \kick{03 / Resultados}\par\vspace{4mm}
+    {\disp\fs{40}{40}Calidad,\\escala y costo\par}\vspace{6mm}
+    {\fs{9.4}{13}18 niveles · 60\,s por corrida · 108 episodios con Claude.\par}
+  \end{minipage}
+  \note{(Transición a los resultados.)}
+\end{frame}
+
+% =============================================================
+% 08 · BÚSQUEDA (guion 2:25–2:55)
+% =============================================================
+\begin{frame}{La búsqueda óptima no escala; el jerárquico sí}{Éxito por nivel}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.66\textwidth}
+      \figbox{\includegraphics[width=0.9\linewidth]{fig1_exito_por_nivel}}\par\vspace{1.4mm}
+      \figcap{Fig. 2 del artículo · celdas vacías = sin solución en 60 s o 2 M nodos}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+      \midstat{13/18}\par\vspace{1mm}
+      \stattext{A* (BFS: 11/18). Se queda sin presupuesto en los niveles con muchas rocas.}
+      \vspace{6mm}
+      \midstat{17/18}\par\vspace{1mm}
+      \stattext{Jerárquico: $\sim$1\,s por nivel, soluciones un 12\,\% más largas que la óptima.}
+    \end{column}
+  \end{columns}
+  \note{La búsqueda óptima no escala: BFS y A* se quedan sin presupuesto en los niveles con muchas rocas, porque las configuraciones crecen combinatoriamente. El agente jerárquico resuelve 17 de 18 niveles en alrededor de un segundo cada uno, con soluciones un 12 \% más largas que las óptimas. (Resaltar las columnas 6, 10, 11, 17 y 20.)}
+\end{frame}
+
+% =============================================================
+% 09 · CARRERA EN EL NIVEL 14 (fotograma del video)
+% =============================================================
+\begin{frame}{Nivel 14: el mismo problema, cuatro agentes}{85·87·93·93 mov.}
+  \vspace{2mm}
+  \centering
+  \figbox{\includegraphics[height=50mm]{carrera_still}}\par\vspace{1.4mm}
+  \figcap{A* (óptimo) 85 · LLM planificador 87 · Jerárquico 93 · LLM directo 93 \quad·\quad video: \href{run:../assets/carrera.mp4}{\underline{assets/carrera.mp4}}}
+  \note{Mismo nivel, cuatro agentes: A* llega en 85 movimientos (el óptimo), el LLM planificador en 87, el jerárquico y el LLM directo en 93. (Clip de apoyo; puede ir en silencio al final del bloque de búsqueda.)}
+\end{frame}
+
+% =============================================================
+% 10 · ABLACIÓN (guion 2:55–3:15)
+% =============================================================
+\begin{frame}{Sin vuelta atrás, el jerárquico cae de 17 a 7 niveles}{Ablación}
+  \vspace{3mm}
+  \begin{columns}[b,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \foreach \n/\v/\a/\b [count=\i from 0] in
+          {17/17/Completo/, 16/16/Sin proteger/botones, 15/15/Sin elegir/roca,
+           17/17/Sin detectar/callejones, 7/7/Sin vuelta/atrás} {
+          \pgfmathsetmacro\x{\i*17}
+          \foreach \k in {0,...,17} {
+            \pgfmathsetmacro\y{\k*2.5}
+            \ifnum\k<\n
+              \ifnum\i=4
+                \fill[pattern={Lines[angle=45,distance=1.4pt,line width=.6pt]},pattern color=ink]
+                  (\x,\y) rectangle ++(13,2.05);
+                \draw[ink,line width=.3pt] (\x,\y) rectangle ++(13,2.05);
+              \else
+                \fill[ink] (\x,\y) rectangle ++(13,2.05);
+              \fi
+            \else
+              \fill[gridc!70!ink!12!paper] (\x,\y) rectangle ++(13,2.05);
+            \fi
+          }
+          \node[ink,font=\disp\fs{17}{17}] at (\x+6.5,49) {\v};
+          \node[ink,font=\kickfont\fs{4.6}{6},align=center,anchor=north] at (\x+6.5,-1.6) {\MakeUppercase{\a}\\\MakeUppercase{\b}};
+        }
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      {\serif\fs{14}{15.5}Sin proteger los botones, una submeta deshace lo que logró otra.\par}
+      \vspace{3mm}
+      \stattext{16 de 18 niveles y un 38\,\% más de retrocesos (1051 frente a 761).}
+      \vspace{7mm}
+    \end{column}
+  \end{columns}
+  \note{Las ablaciones muestran que la descomposición tiene trampas clásicas. Sin vuelta atrás, el agente pasa de 17 a 7 niveles. Y sin proteger los botones, el plan de una submeta deshace lo que logró otra.}
+\end{frame}
+
+% =============================================================
+% 11 · EXPLORACIÓN (guion 3:15–3:30)
+% =============================================================
+\begin{frame}{Razonar antes de explorar paga}{Botón → reja oculto}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \figbox{\includegraphics[width=0.8\linewidth]{fig4_exploracion}}\par\vspace{1.4mm}
+      \figcap{Fig. 3 del artículo · movimientos extra sobre un agente que conoce el mapeo}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \midstat{+0}\par\vspace{1mm}
+      \stattext{movimientos extra en los niveles 8 y 9 al descartar primero las hipótesis sin solución (sondear a ciegas: +2 y +21).}
+      \vspace{6mm}
+      {\serif\itshape\fs{11.5}{13.5}Pero ninguna estrategia gana siempre: en el nivel 19 la optimista gasta +25,5.\par}
+    \end{column}
+  \end{columns}
+  \note{Cuando el agente no conoce los botones, razonar antes de actuar paga: descartar las hipótesis sin solución elimina toda la exploración en dos niveles. Pero ninguna estrategia gana en todos.}
+\end{frame}
+
+% =============================================================
+% 12 · AGENTES LLM (guion 3:30–3:45)
+% =============================================================
+\begin{frame}{Los agentes LLM resolvieron 108 de 108 episodios}{Sonnet 5.5 · 3 reps}
+  \vspace{4mm}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      {\disp\fs{38}{38}108/108\par}\vspace{2mm}
+      \stattext{18 niveles × 3 repeticiones × 2 agentes, incluido el nivel donde falla el jerárquico. US\$15 en total.}
+      \vspace{4mm}
+      {\serif\itshape\fs{11}{13}En los niveles 6, 17 y 20 un LLM encontró la solución más corta conocida.\par}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \kick{\% sobre el óptimo · 13 niveles con óptimo conocido}\par\vspace{3mm}
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \foreach \name/\v/\t/\c [count=\i from 0] in
+          {Voraz original/22.2/{22,2}/ink, Jerárquico/12.3/{12,3}/ink, LLM planificador/10.5/{10,5}/inksoft,
+           LLM directo/9.2/{9,2}/inksoft, A* ponderado (w=2)/0.8/{0,8}/ink} {
+          \pgfmathsetmacro\y{-\i*9.2}
+          \node[ink,anchor=west,font=\serif\fs{10.5}{12}] at (0,\y+2) {\name};
+          \pgfmathsetmacro\w{max(\v*2.0,1.2)}
+          \pgfmathtruncatemacro\nseg{floor(\w/2.4)}
+          \ifnum\nseg>0
+            \foreach \s in {1,...,\nseg} {\fill[\c] ({34+(\s-1)*2.4},\y) rectangle ++(2.0,4);}
+          \else
+            \fill[\c] (34,\y) rectangle ++(1.2,4);
+          \fi
+          \node[ink,anchor=east,font=\mono\fs{7.5}{9}] at (88,\y+2) {\t\,\%};
+          \draw[inkfaint,line width=.4pt] (0,\y-2.6) -- (88,\y-2.6);
+        }
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \note{Los dos agentes LLM resolvieron los 108 episodios, incluido el nivel donde falla el jerárquico, con soluciones de calidad comparable y, en tres niveles, las más cortas que encontró cualquier agente.}
+\end{frame}
+
+% =============================================================
+% 13 · TRAZA DEL LLM (guion 3:45–4:05)
+% =============================================================
+\begin{frame}{El LLM diagnostica su error y retrocede justo hasta esa decisión}{Nivel 14 · traza}
+  \vspace{3mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \figbox{\includegraphics[width=0.84\linewidth]{planificador_still}}\par\vspace{1.4mm}
+      \figcap{LLM planificador + A*, turno en que deshace · video: \href{run:../assets/planificador.mp4}{\underline{assets/planificador.mp4}}}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      {\serif\itshape\fs{12}{14.2}«Sin roca para el botón (7,8): hay que rehacer desde antes de rellenar el hoyo.»\par}
+      \vspace{7mm}
+      \begin{minipage}[t]{0.42\linewidth}
+        \midstat{9}\par\vspace{1mm}{\mono\fs{5.8}{7.6}submetas deshechas\\por el LLM}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.52\linewidth}
+        \midstat{268}\par\vspace{1mm}{\mono\fs{5.8}{7.6}retrocesos a ciegas\\del jerárquico}
+      \end{minipage}
+    \end{column}
+  \end{columns}
+  \note{Lo más interesante está en las trazas: en el nivel 14 el LLM gasta una roca que luego necesita, lo diagnostica, ``sin roca para el botón, hay que rehacer desde antes de rellenar el hoyo'', y retrocede justo hasta esa decisión. El agente jerárquico necesitó 268 retrocesos a ciegas.}
+\end{frame}
+
+% =============================================================
+% 14 · LIMITACIONES (guion 4:05–4:40)
+% =============================================================
+\begin{frame}{Esto no demuestra que un LLM planifique solo}{Limitaciones}
+  \vspace{1mm}
+  \begin{ledger}
+    01 & Verificadores & El simulador y A* rechazan movimientos inválidos y avisan de los callejones sin salida. & \ltag{LLM-Modulo} \\ \hline
+    02 & Muestra       & Tres repeticiones con un único modelo. & \ltag{n pequeño} \\ \hline
+    03 & Contaminación & Los niveles vienen de un juego comercial que el modelo pudo haber visto. & \ltag{sesgo posible} \\ \hline
+    04 & Costo         & $\approx$\,US\$0,14 y $\approx$\,1 min por episodio, frente a $\approx$\,1\,s y costo cero del jerárquico. & \ltag{100× más lento} \\ \hline
+  \end{ledger}
+  \note{Esto no contradice la evidencia de que los LLM planifican mal por sí solos. En nuestro diseño, el simulador y A* hacen de verificadores: rechazan los movimientos inválidos y avisan de los callejones sin salida. Además, son solo tres repeticiones con un único modelo, los niveles vienen de un juego comercial que el modelo pudo haber visto, y cada episodio cuesta unos catorce centavos de dólar y un minuto, frente a un segundo y costo cero del agente jerárquico.}
+\end{frame}
+
+% =============================================================
+% 15 · CIERRE (guion 4:40–4:55)
+% =============================================================
+\begin{frame}{Tres conclusiones}{Cierre}
+  \vspace{2mm}
+  \renewcommand\arraystretch{2.3}\arrayrulecolor{inkfaint}
+  \begin{tabularx}{\linewidth}{@{}>{\mono\fs{7}{9}}p{9mm}>{\serif\fs{15}{17}\raggedright\arraybackslash}X@{}}
+    01 & La búsqueda óptima marca la calidad, pero no escala. \\ \hline
+    02 & Descomponer escala si se cuidan las interacciones entre submetas. \\ \hline
+    03 & El LLM rinde más como planificador \emph{verificado} que como sustituto de la búsqueda. \\ \hline
+  \end{tabularx}
+  \vfill
+  {\disp\itshape\fs{26}{26}Gracias.\par}
+  \vspace{2mm}
+  \note{En resumen: la búsqueda óptima marca la calidad, pero no escala; descomponer escala si se cuidan las interacciones entre submetas, y el LLM rinde más como planificador verificado que como sustituto de la búsqueda. Gracias.}
+\end{frame}
+
+% =============================================================
+% 16 · REFERENCIAS
+% =============================================================
+\begin{frame}{Referencias}{Selección}
+  \vspace{1mm}
+  \fs{6.6}{8.6}\arrayrulecolor{inkfaint}\renewcommand\arraystretch{1.25}
+  \begin{tabularx}{\linewidth}{@{}X@{\hspace{7mm}}X@{}}
+    \rf{Russell, S. y Norvig, P. (2021). \emph{Artificial Intelligence: A Modern Approach}, 4.ª ed. global. Pearson.} &
+    \rf{Hart, P., Nilsson, N. y Raphael, B. (1968). A formal basis for the heuristic determination of minimum cost paths. \emph{IEEE Trans. SSC}.} \\ \hline
+    \rf{Pohl, I. (1970). Heuristic search viewed as path finding in a graph. \emph{Artificial Intelligence}.} &
+    \rf{Sacerdoti, E. (1974). Planning in a hierarchy of abstraction spaces. \emph{Artificial Intelligence}.} \\ \hline
+    \rf{Culberson, J. (1998). Sokoban is PSPACE-complete. \emph{FUN'98}.} &
+    \rf{Junghanns, A. y Schaeffer, J. (2001). Sokoban: enhancing general single-agent search methods using domain knowledge. \emph{Artificial Intelligence}.} \\ \hline
+    \rf{Bonet, B. y Geffner, H. (2001). Planning as heuristic search. \emph{Artificial Intelligence}.} &
+    \rf{Valmeekam, K. et al. (2023). On the planning abilities of large language models: a critical investigation. \emph{NeurIPS}.} \\ \hline
+    \rf{Kambhampati, S. et al. (2024). LLMs can't plan, but can help planning in LLM-Modulo frameworks. \emph{ICML}.} &
+    \rf{Yao, S. et al. (2023). ReAct: synergizing reasoning and acting in language models. \emph{ICLR}.} \\ \hline
+    \rf{jumedinaca. \emph{DiamondRushAgent} (repositorio original). GitHub.} & \\ \hline
+  \end{tabularx}
+  \note{Referencias principales del artículo.}
+\end{frame}
+
+\end{document}

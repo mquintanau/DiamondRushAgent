@@ -1,0 +1,92 @@
+[
+ {
+  "turn": 1,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 0,
+   "razon": "Diamante adyacente, sin riesgo."
+  },
+  "error": false,
+  "result": "Submeta 'recoger diamante en (fila 3, col 2)' cumplida (1 movimientos).\nMovimientos usados: 1\nJugador en (3, 2); llave: no; diamantes restantes: 8; rocas: 3; hoyos: 1; rejas cerradas: [(8, 2)]\nMapa:\n    0123456789\n 2  ##########\n 3  #.@..t#*##\n 4  #####.t.t#\n 5  ##.D.t##R#\n 6  #*.#...t*#\n 7  ##.####"
+ },
+ {
+  "turn": 2,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 0,
+   "razon": "Diamante cercano."
+  },
+  "error": false,
+  "result": "Submeta 'recoger diamante en (fila 3, col 7)' cumplida (7 movimientos).\nMovimientos usados: 8\nJugador en (3, 7); llave: no; diamantes restantes: 7; rocas: 3; hoyos: 1; rejas cerradas: [(8, 2)]\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#@##\n 4  #####.X.t#\n 5  ##.D.t##R#\n 6  #*.#...t*#\n 7  ##.####"
+ },
+ {
+  "turn": 3,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 1,
+   "razon": "Diamante cercano."
+  },
+  "error": false,
+  "result": "Submeta 'recoger diamante en (fila 6, col 8)' cumplida (4 movimientos).\nMovimientos usados: 12\nJugador en (6, 8); llave: no; diamantes restantes: 6; rocas: 3; hoyos: 1; rejas cerradas: [(8, 2)]\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#.##\n 4  #####.X.X#\n 5  ##.D.t##.#\n 6  #*.#...t@#\n 7  ##.###"
+ },
+ {
+  "turn": 4,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 8,
+   "razon": "Rellenar hoyo con la roca de (7,8), que es la más cercana, y abrir el paso a la meta."
+  },
+  "error": false,
+  "result": "Submeta 'rellenar hoyo con una roca en (fila 11, col 8) usando la roca de (fila 7, col 8)' cumplida (4 movimientos).\nMovimientos usados: 16\nJugador en (10, 8); llave: no; diamantes restantes: 5; rocas: 2; hoyos: 0; rejas cerradas: [(8, 2)]\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#.##\n 4  #####"
+ },
+ {
+  "turn": 5,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 4,
+   "razon": "Diamante accesible por el sur."
+  },
+  "error": false,
+  "result": "Submeta 'recoger diamante en (fila 12, col 3)' cumplida (7 movimientos).\nMovimientos usados: 23\nJugador en (12, 3); llave: no; diamantes restantes: 4; rocas: 2; hoyos: 0; rejas cerradas: [(8, 2)]\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#.##\n 4  #####.X.X#\n 5  ##.D.t##.#\n 6  #*.#...t.#\n 7  ##.#"
+ },
+ {
+  "turn": 6,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 3,
+   "razon": "Adyacente."
+  },
+  "error": false,
+  "result": "Submeta 'recoger diamante en (fila 12, col 2)' cumplida (1 movimientos).\nMovimientos usados: 24\nJugador en (12, 2); llave: no; diamantes restantes: 3; rocas: 2; hoyos: 0; rejas cerradas: [(8, 2)]\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#.##\n 4  #####.X.X#\n 5  ##.D.t##.#\n 6  #*.#...t.#\n 7  ##.#"
+ },
+ {
+  "turn": 7,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 5,
+   "razon": "Usar la roca de (10,4) sobre el botón abre la reja y libera el acceso a la fila 9."
+  },
+  "error": false,
+  "result": "Submeta 'poner roca sobre boton en (fila 12, col 5) usando la roca de (fila 10, col 4)' cumplida (12 movimientos).\nMovimientos usados: 36\nJugador en (12, 4); llave: si; diamantes restantes: 1; rocas: 2; hoyos: 0; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#.##\n 4  #####.X.X#\n 5"
+ },
+ {
+  "turn": 8,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 0,
+   "razon": "Último diamante."
+  },
+  "error": false,
+  "result": "Submeta 'recoger diamante en (fila 6, col 1)' cumplida (9 movimientos).\nMovimientos usados: 45\nJugador en (6, 1); llave: si; diamantes restantes: 0; rocas: 2; hoyos: 0; rejas cerradas: []\nMapa:\n    0123456789\n 2  ##########\n 3  #....X#.##\n 4  #####.X.X#\n 5  ##.D.t##.#\n 6  #@.#...t.#\n 7  ##.#####.#\n "
+ },
+ {
+  "turn": 9,
+  "tool": "ejecutar_submeta",
+  "input": {
+   "id": 1,
+   "razon": "Todos los diamantes recogidos; ir a la meta."
+  },
+  "error": false,
+  "result": "NIVEL COMPLETADO en 60 movimientos."
+ }
+]

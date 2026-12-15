@@ -1,0 +1,50 @@
+{
+ "plan": "LUDDDDRRRURDDRRUUDDLLULLLLDDDDRRRRRLLLLLDDRRRRUUURRURLDLLDDDRRRLUUUUUUUDDLDLDRDRUUUUUUULLL",
+ "trace": [
+  {
+   "turn": 1,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LUDDDDRRRURDDRRUUDDLLULLLL"
+   },
+   "error": false,
+   "result": "Se ejecutaron 26 de 26 movimientos.\nMovimientos usados: 26\nJugador en (7, 1); llave: si; diamantes restantes: 6; rocas: 4; hoyos: 3; rejas cerradas: [(4, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #...###b.#\n 4  #...G*|..#\n 5  #X#####O##\n 6  #..#..#..#\n 7  #@....#..#\n 8  #t###...##\n 9  #.t.#OR.k#\n1"
+  },
+  {
+   "turn": 2,
+   "tool": "mover",
+   "input": {
+    "secuencia": "DDDDRRRRRLLLLLDDRRRUUU"
+   },
+   "error": false,
+   "result": "Se ejecutaron 19 de 22 movimientos. El movimiento 20 ('U') era invalido; la secuencia se detuvo ahi.\nMovimientos usados: 45\nJugador en (13, 4); llave: no; diamantes restantes: 3; rocas: 3; hoyos: 2; rejas cerradas: [(4, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #...###b.#\n 4  #...G*|..#\n 5  #X####"
+  },
+  {
+   "turn": 3,
+   "tool": "mover",
+   "input": {
+    "secuencia": "RUUURRUR"
+   },
+   "error": false,
+   "result": "Se ejecutaron 8 de 8 movimientos.\nMovimientos usados: 53\nJugador en (9, 8); llave: si; diamantes restantes: 3; rocas: 2; hoyos: 1; rejas cerradas: [(4, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #...###b.#\n 4  #...G*|..#\n 5  #X#####O##\n 6  #..#..#..#\n 7  #.....#..#\n 8  #X###...##\n 9  #.t.#.R.@#\n10 "
+  },
+  {
+   "turn": 4,
+   "tool": "mover",
+   "input": {
+    "secuencia": "LDLLDDDRRRLUUUUUUU"
+   },
+   "error": false,
+   "result": "Se ejecutaron 18 de 18 movimientos.\nMovimientos usados: 71\nJugador en (6, 7); llave: no; diamantes restantes: 1; rocas: 1; hoyos: 0; rejas cerradas: [(4, 6)]\nMapa:\n    0123456789\n 2  ##########\n 3  #...###b.#\n 4  #...G*|..#\n 5  #X#####.##\n 6  #..#..#@.#\n 7  #.....#..#\n 8  #X###...##\n 9  #.t.#.R..#\n1"
+  },
+  {
+   "turn": 5,
+   "tool": "mover",
+   "input": {
+    "secuencia": "DDLDLDRDRUUUUUUULLL"
+   },
+   "error": false,
+   "result": "NIVEL COMPLETADO en 90 movimientos."
+  }
+ ]
+}
